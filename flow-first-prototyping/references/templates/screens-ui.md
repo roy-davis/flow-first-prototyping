@@ -1332,6 +1332,76 @@ Ready / Needs fixes / Blocked
 
 ---
 
+### proto.verify
+
+**Output:** `./docs/ux-ui/verification/` containing `[Model].tla`, one `MC_[Variant].tla` per variant, `verify.json` and `verification.md`
+**Reads:** `docs/ux-ui/statecharts/pages/`, `docs/ux-ui/statecharts/application.md`, `docs/ux-ui/flows/`, `docs/ux-ui/data/states.md`, `docs/ux-ui/stories/`
+**Also reads if present:** `docs/ux-ui/screens/sitemap.md` (cross-screen rules in notes), `docs/ux-ui/flow-continuity-review.md` (risks worth turning into properties)
+**Runs with:** `scripts/run_tlc.py` in this skill, TLC from `tla2tools.jar`, and Java 11+
+
+No external input needed. Read the artifacts, write the model, run it, and report. Do not edit charts, flows or states during this command; each failure goes in the report as a proposed repair, and repairs are applied through `proto.change` once the user confirms them.
+
+**Purpose:**
+The page charts are a state machine, so they can be checked exhaustively instead of by walking examples. This command translates the charts into TLA+ and has the TLC model checker explore every reachable state of a small, bounded configuration. Each promise the artifacts make, such as "the count never goes below 0" or "carrying on returns to the same pen", becomes a property. TLC either proves it holds for every path or prints the shortest path that breaks it.
+
+It finds what reviews miss: a rule that lives only in notes, a guard with no case for a re-entry, two edges that disagree about where a resume lands. The structural validator checks that the charts are well formed; this checks that they do what the stories say.
+
+**Writing the model:**
+- One TLA+ action per chart edge, or per group of edges with the same effect. Above each action, cite the edge it implements as a comment: `\* PG01_B --> Exit_PG02: tap Carry on counting, pens left (US05)`.
+- Write guards as literally as the chart allows, not as they were probably meant. The model tests the design as it stands. A guard that only makes sense with an unstated condition is a finding.
+- Model the data the guards and properties need and nothing more. Abstract the rest and say so in the module header, for example "the animal list changes" instead of the add and remove sheets.
+- Add ghost variables when a property needs history the design doesn't store, such as `recounting` or `pausedView`. Mark them as ghosts.
+- Bound everything so TLC finishes in under a minute: a few items, counts up to expected plus a small margin. Choose bounds where each property could still fail.
+- Variants: `MC_Literal` models the charts as written. When the run proposes repairs, add a constant (for example `Fixed`) that switches each repair on, and an `MC_Fixed` that sets it. Keep `MC_Literal` as the baseline: it is the record of the design before repair.
+
+**Properties to write.** Draw each from a source and name the source in the report:
+
+| Kind | Example | Usually comes from |
+|---|---|---|
+| `TypeOK` invariant | every variable stays in its range | model sanity, always include |
+| Safety invariant | a summary only shows a complete count | flows (exit conditions), states (allowed values) |
+| Action property `[][...]_vars` | the list can't change during a count; answers are cleared only through the reset check | stories (acceptance criteria), sitemap notes, states (blocked actions) |
+| Resume and re-entry property | after pause and resume, the place, mode and value are restored | interruption stories, chart entry edges |
+| Deadlock freedom | every state has a way forward | chart coverage notes; checked by the runner |
+| Reachability | every modelled chart state can be reached | chart coverage; checked by the runner |
+
+Liveness (for example "a started count can always be finished") needs fairness assumptions about the user and is usually not worth it at prototype fidelity. Deadlock freedom plus reachability is the practical substitute. List any liveness promise under Not covered.
+
+**`verify.json`:**
+
+| Key | Contents |
+|---|---|
+| `models` | Variant names, matching `MC_[name].tla` |
+| `baseline` | Optional. The variant whose failures are the record rather than the result, usually `Literal` |
+| `constants` | Constant substitutions shared by every variant, as `"Name": "MC definition"` |
+| `invariants`, `properties` | Names of the invariants and action properties to check |
+| `reachable` | `variable` (the variable holding the chart alias, usually `view`) and `values` (every alias the model covers) |
+| `out_of_scope` | Every chart alias the model leaves out, with the reason |
+| `trace` | Variables to show in counterexample traces |
+
+**Run:** `TLA2TOOLS=/path/to/tla2tools.jar python3 [skill]/scripts/run_tlc.py docs/ux-ui`. If the jar or Java is missing, say so and give the download link (https://github.com/tlaplus/tlaplus/releases); do not download it without asking. The runner:
+- fails when a page-chart state is neither in `reachable.values` nor in `out_of_scope`, when either names an unknown alias, or when an out-of-scope state has no reason
+- checks each invariant and property in its own TLC run, so one failure does not hide another
+- checks deadlock freedom and that every value in `reachable.values` is reached
+- prints each counterexample as the actions taken and the variables each one changed
+- reports baseline failures without failing the run
+
+**`verification.md` sections:**
+- Header: model file, TLC version, date, scope, and which variant matches the current artifacts
+- What was checked: the bounded configuration and the variants
+- Results: one row per property with the artifact that promises it and a result per variant
+- Counterexamples: each failing trace as numbered steps in the user's terms, what should have happened, and the cause in the artifacts
+- Repairs: one row per repair with the artifacts to change and the change. Mark each as proposed or applied
+- Ambiguities found while formalising: prose that could be built two ways, the reading the model chose, and why
+- Not covered: abstracted screens, liveness, bounds, and the built UI
+- How to run
+
+**Report (stdout):** the runner's summary, each failure with its trace in the user's terms and the proposed repair, the ambiguities, and what was left out of scope.
+
+**Rerun** after `proto.change` or `proto.statecharts`. Update the model where the charts changed, rerun, and update `verification.md`. When repairs are applied, the fixed variant should match the current charts. When `proto.wireframe` runs, carry the safety properties over as its `invariants`.
+
+---
+
 ### proto.wireframe
 
 **Output:** `./docs/ux-ui/wireframe/wireframe.spec.json` and the built `./docs/ux-ui/wireframe/index.html`

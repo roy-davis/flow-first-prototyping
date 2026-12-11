@@ -3,7 +3,7 @@
 > File: docs/ux-ui/verification/verification.md
 > Model: CountSummary.tla (TLA+), checked with TLC 2.0 (2024-08-08) on 2026-12-11.
 > Scope: Home (PG01), Count (PG02), Summary (PG03); My Animals (PG04) abstracted to "the animal list changed".
-> Status: Trial. This is a prototype of a possible `proto.verify` step, not yet part of the skill.
+> Command: `proto.verify`. Config: `verify.json`. Runner: the skill's `scripts/run_tlc.py`.
 > Repairs R1–R3 were applied to the flows, domain states, sitemap and charts on 2026-12-11. `MC_Fixed` models the current charts; `MC_Literal` is kept as the record of the charts before repair.
 
 ## What was checked
@@ -27,7 +27,7 @@ TLC explored every reachable state of a 3-pen farm (cows 2, pigs 1, ducks 2), wi
 | NoSilentReset — answers are only cleared through the Start again check | US05, FL05, design.md | Pass | Pass |
 | **ResumeRestoresPlace** — Carry on returns to the same pen, mode and number | US05 acceptance criteria | **Fail** | Pass |
 | NoDeadlock — every state has a way forward | ST-PG01–03 coverage notes | Pass | Pass |
-| AllStatesReachable — every modelled chart state can be reached | Chart coverage | Pass (723 states) | Pass (66,064 states) |
+| AllStatesReachable — every modelled chart state can be reached | Chart coverage | Pass (226,264 states) | Pass (66,064 states) |
 
 ## Counterexamples (Literal)
 
@@ -86,8 +86,11 @@ Writing the model forced decisions the artifacts leave open. None of these is a 
 
 ```bash
 # One-off: download tla2tools.jar from https://github.com/tlaplus/tlaplus/releases (needs Java 11+)
-TLA2TOOLS=/path/to/tla2tools.jar python3 run_tlc.py            # both variants
-TLA2TOOLS=/path/to/tla2tools.jar python3 run_tlc.py Literal    # one variant
+export TLA2TOOLS=/path/to/tla2tools.jar
+python3 [skill]/scripts/run_tlc.py docs/ux-ui                   # both models
+python3 [skill]/scripts/run_tlc.py docs/ux-ui --model Fixed     # one model
 ```
 
-Files: `CountSummary.tla` (the model and properties), `MC_Literal.tla` and `MC_Fixed.tla` (the 3-pen configurations), `run_tlc.py` (runs each property separately and prints counterexample traces).
+The runner first checks coverage: every page-chart state must be modelled or listed in `out_of_scope` with a reason. It then checks each property in its own TLC run, so one failure doesn't hide the others, and prints a counterexample trace for each failure. `Literal` is the baseline, so its failures are reported as the record and don't fail the run. A full run takes about 30 seconds.
+
+Files: `CountSummary.tla` (the model and properties), `MC_Literal.tla` and `MC_Fixed.tla` (the 3-pen configurations), `verify.json` (models, properties, modelled and out-of-scope states).

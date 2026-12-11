@@ -1,0 +1,21 @@
+{
+  "spec": "CountSummary.tla",
+  "models": ["Literal", "Fixed"],
+  "baseline": "Literal",
+  "constants": { "Expected": "ExpectedVal", "Fixed": "FixedVal" },
+  "invariants": ["TypeOK", "RunningNeverNegative", "SummaryOnlyWhenComplete", "RecountStaysOnOnePen"],
+  "properties": ["ListFrozenDuringCount", "NoSilentReset", "ResumeRestoresPlace"],
+  "reachable": {
+    "variable": "view",
+    "values": ["PG01_A", "PG01_B", "PG01_C", "PG01_E", "PG02_A", "PG02_B", "PG02_C",
+               "PG03_A", "PG03_B", "PG03_C", "PG03_D", "PG04_A"]
+  },
+  "out_of_scope": {
+    "PG01_D": "Empty animal list. The model assumes the list is never empty.",
+    "PG04_B": "Empty animal list. The model assumes the list is never empty.",
+    "PG04_C": "My Animals sheets are abstracted to one step: the animal list changed.",
+    "PG04_D": "My Animals sheets are abstracted to one step: the animal list changed.",
+    "PG04_E": "My Animals sheets are abstracted to one step: the animal list changed."
+  },
+  "trace": ["screen", "view", "status", "pen", "running", "answers", "recounting", "pausedView"]
+}
