@@ -2,7 +2,7 @@
 
 Flow-First Prototyping is a Codex skill for rapid product prototyping. Its goal is to quickly move from an idea, PRD, rough notes, or existing UX artifacts to a visualized product concept that can be reviewed, generated, and iterated on.
 
-Instead of starting with a static screen list, the skill starts with people, goals, and behavior. It builds actors, journeys, small user stories, flows, state models, screen inventories, screen specifications, and UI-generation prompts from the way users actually move through a product.
+Instead of starting with a static screen list, the skill starts with people, goals, and behavior. It builds actors, journeys, small user stories, flows, state models, application and page-level state charts, state-to-view projections, focused screen specifications, and UI-generation prompts from the way users actually move through a product.
 
 All generated artifacts are written to:
 
@@ -23,6 +23,7 @@ The workflow helps answer:
 - What journey are they in before, during, and after app use?
 - What small stories make up that journey?
 - What exact flows, states, failures, and recovery paths exist?
+- How does the whole application navigate, and how does each page change state?
 - Which screens are actually needed?
 - What should a UI generation agent render?
 - Where are the continuity gaps before design or engineering spend more time?
@@ -44,11 +45,31 @@ idea / PRD / existing artifacts
   -> object states
   -> design context
   -> screen inventory and sitemap
+  -> application and page state charts
+  -> state-to-view projections
   -> screen specifications
   -> prototype build brief
   -> UI-agent prompts
   -> continuity and readiness reviews
 ```
+
+### How Intent Reaches The Screen
+
+Generated UI gets overloaded when a statechart hands an agent every possible transition with nothing to say which ones matter. The chain carries priority forward instead, with one owner per field so the same judgement is never made twice:
+
+```text
+journey      decides the primary path        -> path_type
+story        records weight and frequency    -> story_weight, frequency
+statechart   names the story owning an edge  -> mapped_story, kind
+projection   derives the visual bucket       -> hero | secondary | demoted | latent
+screen       renders the bucket it is given  -> surface, visible when
+```
+
+Every artifact carries a stable ID (`JN01`, `US01`, `FL01`, `PG01`) in YAML frontmatter, so each link is machine-checkable and survives a rename. A command may read any field but only writes its own; when it cannot resolve one it needs, it records a source gap and repairs the owning artifact rather than substituting a judgement of its own.
+
+The practical effect: a screen spec makes no strategic decisions. If it finds itself arguing about density, that means the projection has an unresolved gap upstream.
+
+`ONTOLOGY.md` has the full entity-relationship model — entities, keys, cardinality, which artifacts are canonical versus derived, and the constraints the validator enforces. Read it before changing a template.
 
 ### Actors
 
@@ -58,9 +79,13 @@ Actors are the people, systems, integrations, workers, or services that initiate
 
 Journeys capture the real-world arc: the situation, motivation, before-and-after context, risks, and stages. A journey can remain broad, such as "connect a library" or "recover from playback failure."
 
+Journeys are also where priority is decided. Each one declares a **primary path** — the shortest stage sequence that reaches the resolved end state — and everything off that path is marked `Alternate` or `Edge`. Nothing downstream re-decides this. It is the reason the eventual screen knows which action deserves the loudest treatment.
+
 ### Stories
 
 Stories are intentionally smaller than journeys. A good story has one actor, one trigger, one primary outcome, and usually one screen or one adjacent screen transition. The skill splits large chains such as "browse and start", "connect and index", or "discover and add" into separate prototype-sized stories.
+
+Each story records a **weight** (`primary` / `secondary` / `tertiary`) and a **frequency**. Weight is not the same as scope priority: a must-have altitude-calibration setting is `Must-have` and `tertiary`. Both are kept, because "does this ship" and "how loud is this on screen" are different questions.
 
 ### Flows
 
@@ -68,11 +93,23 @@ Flows define the exact product sequence for each story: entry point, decisions, 
 
 ### States
 
-States describe object lifecycles and what actions are allowed, blocked, or hidden in each state. This prevents screens from only showing the happy path.
+States describe object lifecycles and what actions are allowed, blocked, or hidden in each state. Each object includes a Mermaid lifecycle chart so non-happy paths remain visible.
+
+### State Charts
+
+State charts compile the model into two additional behavioral views: one high-level application chart for navigation between canonical screens, and one interaction chart per in-scope page for local states, recovery, and exits. They are derived outputs and should be regenerated rather than hand-edited.
+
+### State-to-View Projections
+
+Projections translate the complete behavior graph into visual hierarchy. They group compatible states into focused view variants, keep inactive recovery controls latent, and record when a wizard, overlay, mode switch, dedicated screen, or overflow treatment is required.
+
+Crucially, they **derive** rather than decide. Each transition resolves to an owning story, and through it to a centrality and a frequency that were recorded upstream. Those values plus consequence and reversibility produce a bucket — `hero`, `secondary`, `demoted`, `latent`, or `system` — with a hard ceiling of one hero and three secondary actions per view slice. A transition whose story is missing that data produces a recorded gap, not a guess.
+
+By the time a screen spec is written, what to show, demote, hide, or split has already been settled. The spec renders the hierarchy it is given and may not promote a bucket.
 
 ### Screens
 
-Screens are derived from the flows and states. The skill creates a screen inventory, sitemap, individual screen specs, and a `page-state-design-links.csv` tracker that includes one row for every page and every state.
+Screens are derived from charts and state-to-view projections. The skill creates a screen inventory, sitemap, individual screen specs, and a `page-state-design-links.csv` tracker with one row per stable page-chart state. Several rows may share one projected view or Figma frame; behavioral traceability does not force one-artboard-per-state output.
 
 ### UI-Generation Prompts
 
@@ -126,6 +163,8 @@ proto.flows
 proto.states
 proto.design
 proto.map
+proto.statecharts
+proto.project
 proto.screens
 proto.prepare
 proto.ui
@@ -148,7 +187,7 @@ Sprint mode runs the prototype chain in five grouped steps:
 2. User understanding
 3. Structure
 4. Design
-5. Screens, handoff, and continuity
+5. State charts, projections, screens, handoff, and continuity
 
 Each step pauses for review before the next step.
 
@@ -211,6 +250,7 @@ The main generated tree is:
 
 ```text
 docs/ux-ui/
+  index.md
   brief.md
   value-proposition.md
   design.md
@@ -219,6 +259,9 @@ docs/ux-ui/
   prepare-brief.md
   flow-continuity-review.md
   readiness-review.md
+  reduction-review.md
+  cut-ledger.md
+  concepts.md
   patterns.md
 
   actors/
@@ -243,6 +286,16 @@ docs/ux-ui/
     contracts.md
     page-state-design-links.csv
     [screen-name].md
+
+  statecharts/
+    index.md
+    application.md
+    pages/
+      [screen-id]-[screen-name].md
+
+  screen-projections/
+    index.md
+    [screen-id]-[screen-name].md
 
   data/
     requirements.md
@@ -286,7 +339,7 @@ Best when the problem is complex, high risk, or still being discovered.
 Use the recommended command sequence:
 
 ```text
-proto.brief -> proto.actors -> proto.journeys -> proto.stories -> proto.outline -> proto.flows -> proto.states -> proto.design -> proto.map -> proto.screens -> proto.prepare -> proto.ui -> proto.continuity
+proto.brief -> proto.actors -> proto.journeys -> proto.stories -> [proto.explore] -> proto.outline -> proto.flows -> proto.states -> proto.design -> proto.map -> proto.statecharts -> proto.project -> proto.screens -> proto.reduce -> proto.prepare -> proto.ui -> proto.continuity
 ```
 
 This gives you maximum control and lets you correct the direction after each artifact.
@@ -331,10 +384,13 @@ Prints the command table, recommended flows, behavior matrix, and output root. I
 
 Scans `docs/ux-ui/` and reports which artifact groups are present or missing. Use this before continuing work in an existing project.
 
+It also writes the traceability spine: one row per story tracing it from journey through to UI-agent contract, plus chain gaps and unresolved fields. This is the one file to open when you want to know where an idea currently lives without chasing filenames across five per-layer overviews.
+
 Produces:
 
 ```text
 stdout status report
+docs/ux-ui/index.md
 ```
 
 ### `proto.brief`
@@ -423,7 +479,7 @@ docs/ux-ui/flows/[actor]-[scenario].md
 
 ### `proto.states`
 
-Creates object and system state models. It defines lifecycle states, allowed actions, blocked actions, hidden actions, and recovery conditions.
+Creates object and system state models. It defines lifecycle states, allowed actions, blocked actions, hidden actions, recovery conditions, and one Mermaid lifecycle chart per object.
 
 Produces:
 
@@ -444,7 +500,7 @@ docs/ux-ui/screens/sitemap.md
 
 ### `proto.screens`
 
-Creates one screen specification per in-scope screen. Each spec defines purpose, actors, decisions, states, actions, transitions, interaction states, robustness requirements, copy, and a generation prompt.
+Creates one focused screen specification per in-scope screen from the matching page chart and state-to-view projection. Each spec defines purpose, hierarchy, grouped view variants, active versus latent controls, actions, transitions, interruption/re-entry, accessibility, robustness, copy, and a generation prompt.
 
 Also creates a Figma/design tracker with one row per page and one row per sub-state.
 
@@ -453,6 +509,29 @@ Produces:
 ```text
 docs/ux-ui/screens/[screen-name].md
 docs/ux-ui/screens/page-state-design-links.csv
+```
+
+### `proto.statecharts`
+
+Compiles flows, domain states, inventory, and sitemap into a complete behavioral map before screens: one high-level application-navigation state chart and one interaction state chart per in-scope page.
+
+Produces:
+
+```text
+docs/ux-ui/statecharts/index.md
+docs/ux-ui/statecharts/application.md
+docs/ux-ui/statecharts/pages/[screen-id]-[screen-name].md
+```
+
+### `proto.project`
+
+Translates each page chart into UI hierarchy before screen synthesis: one core intent, transition priority, state grouping, active versus latent controls, density decisions, partitioning, interruption/re-entry, inference supervision, accessibility, and concurrency.
+
+Produces:
+
+```text
+docs/ux-ui/screen-projections/index.md
+docs/ux-ui/screen-projections/[screen-id]-[screen-name].md
 ```
 
 ### `proto.prepare`
@@ -484,6 +563,29 @@ Produces:
 
 ```text
 docs/ux-ui/flow-continuity-review.md
+```
+
+### `proto.reduce`
+
+Runs the subtraction gauntlet over the whole artifact set: cut, defer, absorb, default away, demote — and split only as the last resort for what survives. A design isn't done when everything is added; it's done when nothing more can be removed. Every other command adds; this one is the counterweight. Run it after `proto.map` or `proto.screens`, or any time the prototype feels bloated.
+
+Confirmed cuts and deferrals are recorded in a cut ledger so later commands can't quietly reintroduce them.
+
+Produces:
+
+```text
+docs/ux-ui/reduction-review.md
+docs/ux-ui/cut-ledger.md
+```
+
+### `proto.explore`
+
+The only divergence step in the chain. Generates 2–4 structurally different concept directions — different app shapes, navigation models, or interaction paradigms — before the outline locks in a shape. One direction is always the most subtractive plausible version. You pick, blend, or reject and rerun; the chosen direction feeds `proto.outline`.
+
+Produces:
+
+```text
+docs/ux-ui/concepts.md
 ```
 
 ### `proto.generate`
@@ -564,7 +666,7 @@ Runs the prototype flow in five reviewable groups:
 2. User understanding
 3. Structure
 4. Design
-5. Screens, handoff, and continuity
+5. State charts, projections, screens, handoff, and continuity
 
 Produces the same core prototype artifacts as the command-by-command path, but with fewer pauses.
 
@@ -584,6 +686,8 @@ docs/ux-ui/flows/*
 docs/ux-ui/data/states.md
 docs/ux-ui/design.md
 docs/ux-ui/screens/*
+docs/ux-ui/statecharts/*
+docs/ux-ui/screen-projections/*
 docs/ux-ui/prepare-brief.md
 docs/ux-ui/ui-agent/*
 docs/ux-ui/flow-continuity-review.md
@@ -619,7 +723,10 @@ proto.flows
 proto.states
 proto.design
 proto.map
+proto.statecharts
+proto.project
 proto.screens
+proto.reduce
 proto.prepare
 proto.ui
 proto.continuity
@@ -629,6 +736,9 @@ proto.continuity
 
 ```text
 proto.change [feedback or requirement change]
+proto.statecharts
+proto.project
+proto.screens
 proto.ui
 proto.continuity
 proto.review
@@ -649,5 +759,11 @@ proto.review
 - `nothing` is valid input. The skill will infer from existing artifacts and mark assumptions.
 - One-shot output is intentionally provisional. Review before treating it as authoritative.
 - Keep journeys broad, but keep stories small.
+- Declare each journey's primary path deliberately. It decides what every later command treats as important.
+- Story weight and scope priority are different axes. Something can be must-have and still be tertiary on screen.
+- Never patch a bucket in a screen spec to get the layout you want. Fix the story weight or path type and rerun `proto.project`.
+- Existing prototypes keep working without frontmatter. Run `proto.change migrate to intent ontology` when you want derived hierarchy instead of inferred.
 - Run `proto.continuity` whenever screen flow, sitemap, or UI-generation output feels disconnected.
+- Run `proto.statecharts` whenever navigation, screen states, actions, or transition contracts change.
+- Run `proto.project` after state-chart, journey-priority, interruption, inference, accessibility, or density changes and before regenerating screens.
 - Run `proto.change` for targeted updates instead of regenerating everything when the product direction changes.

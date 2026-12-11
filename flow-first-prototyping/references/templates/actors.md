@@ -64,6 +64,12 @@ Generate a light human actor when the user says "quick", "fast", "draft", or whe
 
 **Template (full human actor):**
 ```markdown
+---
+id: AC01
+type: actor
+actor_type: human
+---
+
 # [Archetype name] — [Role]
 
 > File: docs/ux-ui/actors/[archetype-name].md
@@ -177,6 +183,12 @@ Generate a light human actor when the user says "quick", "fast", "draft", or whe
 
 **Template (light human actor — rapid prototyping):**
 ```markdown
+---
+id: AC01
+type: actor
+actor_type: human
+---
+
 # [Archetype name] — [Role]
 
 > File: docs/ux-ui/actors/[archetype-name].md
@@ -198,6 +210,12 @@ Generate a light human actor when the user says "quick", "fast", "draft", or whe
 
 **Template (non-human actor):**
 ```markdown
+---
+id: AC01
+type: actor
+actor_type: non_human
+---
+
 # [Actor name] — [System / service / agent / integration role]
 
 > File: docs/ux-ui/actors/[actor-name].md

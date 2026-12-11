@@ -123,7 +123,7 @@ Detailed templates and behavior for foundation artifacts. Load this file only fo
 - Dark mode support
 - Optional machine-readable token summary — include only confirmed colors, typography, spacing, radius, and component tokens; do not invent values
 - Visual tone — one sentence describing the intended feel (e.g. "clean and utilitarian for field use", "warm and approachable for consumers")
-- Cross-screen UI decisions — reusable product rules for navigation, action hierarchy, contextual in-flow actions, state treatment, source/status language, data freshness, layout constraints, and copy conventions
+- Cross-screen UI decisions — reusable product rules for navigation, one-core-intent hierarchy, active versus latent controls, contextual in-flow actions, state treatment, re-entry, inference supervision, source/status language, data freshness, layout constraints, and copy conventions
 - Navigation pattern and mobile behaviour
 - Primary color, background, and surface tokens — enough for a generation tool to apply consistent colour
 - Border radius and elevation style
@@ -202,19 +202,22 @@ These are product-specific decisions every screen inherits unless a screen spec 
 |---|---|---|
 | Navigation model | [How users move between top-level and detail screens; back behaviour; no-go navigation patterns] | All screens |
 | Primary action hierarchy | [How primary, secondary, tertiary, destructive, and disabled actions look and where they appear] | All actions |
+| State-to-view hierarchy | [How several behavioral states may share one view variant; how inactive error, permission, recovery, and administrative controls remain latent] | All stateful screens |
 | Contextual in-flow actions | [When secondary actions appear at the object of attention; how they preserve selection, cursor, scroll, draft, playback, or focused state; when they must remain separate] | Writing, reading, editing, review, media, map, list, and detail surfaces |
 | Focus and input | [Keyboard/remote/touch/focus model, default focus, visible focus treatment, touch target minimums] | All interactive elements |
 | Data freshness | [What is cached vs real-time; whether stale/cached content remains visible; how freshness is labelled] | Data-backed screens |
 | Loading states | [Skeleton/spinner/progress approach; when loading blocks vs preserves content] | Async screens/actions |
 | Empty states | [Structure, tone, CTA pattern, and what not to show] | Empty variants |
 | Error and recovery | [How errors are named, where recovery actions appear, and how much detail is exposed] | Error variants |
+| Interruption and re-entry | [How persisted mid-process state, progress, resume/cancel/restart, and no-silent-reset behavior are presented] | Interruptible processes |
+| AI inference and supervision | [How assumptions, confidence/evidence, inline correction, and human confirmation appear] | AI/heuristic-assisted screens |
 | Offline/degraded states | [How offline, degraded, partial, or unavailable conditions appear] | Source/network-dependent screens |
 | Status indicators | [Meaning of badges, pills, colors, icons, progress, warnings, and success states] | Status-heavy screens |
 | Provider/source identity | [How external sources, integrations, systems, or agents are named and visually represented] | Setup, sync, repair, playback |
 | Data density | [Typical and maximum list/grid density, truncation/wrapping, progressive disclosure] | Lists, grids, details |
 | Responsive/layout constraints | [Safe areas, breakpoints, viewport-specific layout rules, no-go layouts] | All screens |
 | Copy conventions | [Casing, button label pattern, error tone, destructive copy, forbidden generic copy] | All copy |
-| Accessibility baseline | [Contrast, focus, reduced motion, keyboard/remote expectations, screen reader expectations] | All screens |
+| Accessibility baseline | [Contrast, focus, reduced motion, keyboard/remote expectations, transition announcements, and deliberate focus behavior] | All screens |
 
 ## Color tokens
 

@@ -39,6 +39,12 @@ Wait for a response before proceeding.
 
 Read all files in `./docs/ux-ui/` and determine which artifacts are affected by the change. Reason through the dependency chain — a change to an actor may affect journeys, flows, and screens. A new flow may affect the sitemap, inventory, and screen files.
 
+Before listing additions, run the change through the subtraction gauntlet from `SKILL.md` (cut → defer → absorb → default away → demote → split last):
+- Can an existing screen, flow, pattern, or state absorb this instead of new surface being created?
+- Can any part become a system default instead of a user decision?
+- Does this new information make anything *existing* removable? A change that adds capability often obsoletes an older workaround — look for it.
+- Check `docs/ux-ui/cut-ledger.md`: if the change reintroduces something previously cut, flag it explicitly rather than silently reviving it.
+
 For each affected file, identify specifically what needs to change and why.
 
 Print the impact analysis in this format — do not update any files yet:
@@ -49,19 +55,23 @@ Print the impact analysis in this format — do not update any files yet:
 ─────────────────────────────────────────────
   Change: [description]
 
+  Gauntlet result: [absorbed into existing X / new surface justified because Y]
+
   Files to update:
   ✎ docs/ux-ui/[file]        [what changes and why]
   ✎ docs/ux-ui/[file]        [what changes and why]
 
+  Removals enabled by this change:
+  − docs/ux-ui/[file]        [what can now be cut/simplified and why — write "none found" only after actually looking]
+
   Files not affected:
-  ✓ docs/ux-ui/[file]
   ✓ docs/ux-ui/[file]
 
   New files to create:
   + docs/ux-ui/[file]        [what it is]
 
 ─────────────────────────────────────────────
-  [N] files to update, [N] to create
+  [N] files to update, [N] to create, [N] removals
 
   Reply "yes" to proceed, adjust the list, or "cancel".
 ─────────────────────────────────────────────
@@ -76,14 +86,18 @@ Stop and wait for the user's response before writing anything.
 If the user replies "yes" or "proceed", update files in dependency order:
 
 1. Brief and value proposition (if affected)
-2. Design (if affected)
-3. Actors (if affected)
-4. Journeys (if affected)
-5. Flows (if affected)
-6. States (if affected)
-7. Screens — inventory, sitemap, then individual screen files (if affected)
-8. Prepare brief (if affected)
-9. UI-agent handoff package (only if it already exists, or if the user explicitly asks to update it)
+2. Actors (if affected)
+3. Journeys, stories, and app outline (if affected)
+4. Flows (if affected)
+5. Domain states (if affected)
+6. Design (if affected)
+7. Screen inventory and sitemap (if affected)
+7a. Traceability spine `index.md` (regenerate whenever any artifact was added, removed, or re-linked)
+8. State-chart package — application chart, affected page charts, then coverage index (if it already exists, or if the user explicitly asks to generate it)
+9. Screen projections — affected projections, then projection index (if they already exist, or if the user explicitly asks to generate them)
+10. Individual screen specs and page-state links (if affected)
+11. Prepare brief (if affected)
+12. UI-agent handoff package (only if it already exists, or if the user explicitly asks to update it)
 
 If the user adjusts the list (removes or adds files), honour their changes before proceeding.
 
@@ -124,6 +138,8 @@ After all updates are complete, print:
 
   Run proto.generate [screen-name] to produce a
   generation prompt for any updated screens.
+  Run proto.statecharts to rebuild application and page behavior maps.
+  Run proto.project to rebuild state-to-view hierarchy.
   Run proto.ui to rebuild the UI-agent handoff package.
   Run proto.review to check overall readiness.
 ─────────────────────────────────────────────
@@ -139,13 +155,43 @@ After all updates are complete, print:
 
 **New actor** — if the change adds a human actor, run the full human actor generation flow unless the user asks for light actors. If the change adds a system, service, integration, model, scheduled worker, or automation, use the non-human actor template. Then identify which existing flows and screens the new actor participates in or affects and update those.
 
-**New screen** — if the change requires a new screen, add it to the inventory, update the sitemap, and generate the new screen file. Do not generate a screen spec for screens that are out of scope unless the change explicitly brings them into scope.
+**New screen** — if the change requires a new screen, add it to the inventory, update the sitemap, generate its page chart and screen projection, then generate the screen spec. Do not generate a screen spec for screens that are out of scope unless the change explicitly brings them into scope.
 
 **Change affects the prepare brief** — always check whether mock data, the core flow, or the screen list in prepare-brief.md needs updating. This is easy to miss but important for generation quality.
 
-**Change affects the UI-agent handoff** — if `docs/ux-ui/ui-agent/` exists, flag that it must be regenerated or updated after changes to design, screens, page-state links, sitemap, mock data, build brief, or prepare brief. Prefer rerunning `proto.ui` over hand-editing UI-agent files, because they are compiled from canonical artifacts.
+**Change affects the UI-agent handoff** — if `docs/ux-ui/ui-agent/` exists, flag that it must be regenerated or updated after changes to design, state charts, screen projections, screens, page-state links, sitemap, mock data, build brief, or prepare brief. Prefer rerunning `proto.ui` over hand-editing UI-agent files, because they are compiled from canonical artifacts.
+
+**Change affects state charts** — if `docs/ux-ui/statecharts/` exists, flag it whenever flows, domain states, the inventory, sitemap, page-state links, screen states, actions, or transition contracts change. Prefer rerunning `proto.statecharts` over hand-editing compiled charts. Regenerate `application.md` when navigation changes, regenerate only affected page charts when page behavior changes, and always refresh `index.md` coverage. If a screen-spec change introduces new behavior, repair its upstream flow/state/sitemap evidence before regenerating rather than making the screen the sole source.
+
+**Change affects screen projections** — if `docs/ux-ui/screen-projections/` exists, flag it whenever journeys, stories, actors, page charts, state grouping, transition priority, interruption assumptions, inference behavior, accessibility behavior, or density decisions change. Rerun `proto.project` after `proto.statecharts` and before regenerating screens or UI-agent files.
 
 **Change introduces a new interaction pattern** — if the change adds a new interaction type, flag in the impact analysis whether patterns.md exists and whether it needs a new entry. Do not create patterns.md if it doesn't exist — suggest the user run proto.patterns instead.
+
+**Change affects the intent chain** — if the change alters what matters to the actor rather than only how it works, it touches the ontology. Adding a story, changing which stages sit on a journey's primary path, or changing how often something happens all change downstream visual hierarchy. Update the owning artifact and let the change flow: journey `path_type` → story `story_weight` and `frequency` → chart `Mapped story` → projection `Bucket` → screen `Surface`. Never patch a bucket directly in a screen spec to get the layout you want — that breaks the chain silently and the next `proto.project` run will overwrite it.
+
+---
+
+---
+
+### Intent ontology migration
+
+Artifact sets created before the intent ontology have no IDs and no frontmatter. `scripts/validate_statecharts.py` reports these as `Intent ontology: not migrated` and warns rather than failing, so an existing prototype keeps working untouched. Migrate when the project next needs `proto.project` to derive hierarchy rather than infer it.
+
+**Usage:** `proto.change migrate to intent ontology`
+
+Run it as a normal `proto.change` — impact analysis first, confirmation, then writes.
+
+**Migration steps, in order:**
+
+1. **Assign IDs.** Walk `actors/`, `journeys/`, `stories/`, `flows/` in filename order and assign `AC01`, `JN01`, `US01`, `FL01` upward. Never reuse an ID. Screens keep the IDs they already have in `screens/inventory.md`.
+2. **Add frontmatter** to every journey, story, flow, page chart, projection, and screen spec, using the templates in `references/templates/`. Keep the existing `> File:` header line.
+3. **Declare each journey's primary path.** Read the journey's stages and resolved end state, and name the shortest stage sequence that reaches it. This is a judgement call and should be confirmed with the user rather than assumed — it decides everything downstream.
+4. **Derive `path_type`** for each story from its journey stage's position relative to that primary path.
+5. **Leave `story_weight` and `frequency` blank.** These cannot be inferred from existing artifacts without inventing evidence. List them in the migration report as unresolved fields for the user to fill, and record them in `index.md` under Unresolved fields.
+6. **Add the Transitions table** to each page chart, one row per existing Mermaid edge. Infer `Kind` from the trigger label where it is unambiguous (`retry` → `recover`, `back`/`cancel` → `cancel`); leave ambiguous ones marked for review rather than guessing. Map each user-initiated transition to a story via the screen's `Story` column in the inventory.
+7. **Do not backfill buckets.** Rerun `proto.project` once weights and frequencies are filled in; the buckets derive themselves.
+
+**Migration report:** list IDs assigned, primary paths declared, transitions mapped, and every unresolved field with its owning artifact. State plainly that `proto.project` will not derive buckets until `story_weight` and `frequency` are filled in — a half-migrated project produces gaps, not silent guesses, which is the intended behavior.
 
 ---
 

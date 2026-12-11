@@ -7,9 +7,10 @@ Detailed templates and behavior for page contracts, data requirements, action sp
 ### proto.contracts
 
 **Output:** `./docs/ux-ui/screens/contracts.md`
-**Reads:** `docs/ux-ui/data/states.md`, `docs/ux-ui/screens/inventory.md`, `docs/ux-ui/actors/`
+**Reads:** `docs/ux-ui/data/states.md`, `docs/ux-ui/statecharts/pages/`, `docs/ux-ui/screen-projections/`, `docs/ux-ui/screens/inventory.md`, `docs/ux-ui/actors/`
 
 Produce contracts only for in-scope screens. Actions must be consistent with allowed/blocked/hidden rules in the state model.
+Preserve each projection's one-core-intent hierarchy, active versus latent controls, and partitioning. Do not promote every available chart transition into the Available actions table for the default view.
 
 **Template:**
 ```markdown
@@ -125,9 +126,10 @@ For missing-data behaviour, be specific. "Show error" is insufficient — state 
 ### proto.actions
 
 **Output:** `./docs/ux-ui/actions.md`
-**Reads:** `docs/ux-ui/data/states.md`, `docs/ux-ui/screens/contracts.md`, `docs/ux-ui/actors/`
+**Reads:** `docs/ux-ui/data/states.md`, `docs/ux-ui/statecharts/pages/`, `docs/ux-ui/screen-projections/`, `docs/ux-ui/screens/contracts.md`, `docs/ux-ui/actors/`
 
 Produce one full spec per action. Do not collapse similar actions across pages.
+Take action priority and visibility from the matching screen projection. A recovery, destructive, permission, or administrative action may be fully specified while remaining latent until its state is active.
 
 **Action types:** Progression / Modification / Investigation / Recovery / Delegation / Exit
 
@@ -228,10 +230,12 @@ No external input needed. Read all files and run the checks below.
 - Copy specificity: primary actions, errors, empty states, confirmations, destructive actions, offline messages, labels, and hints use exact product copy rather than generic placeholders
 - Copy boundary: directional guidance from context, content priority, anti-goals, robustness notes, layout regions, and acceptance criteria is not treated as visible UI copy, and CONTENT does not contain phrases lifted only from those guidance sections
 - Cognitive-load check: each screen has one clear primary focus and no ungrouped decision point with more than four visible choices
-- UI-agent readiness: if `docs/ux-ui/ui-agent/` exists, each screen contract includes states to render, anti-goals, data ranges, interaction states, responsive/hardening notes, copy requirements, mock data, and visual acceptance criteria
+- State-first integrity: state charts precede screens; every page-chart state is mapped by a screen projection; screen specs do not introduce unsupported behavior
+- Projection quality: every view slice has one core intent, one dominant action at most, explicit latent controls, justified partitioning/density, and applicable interruption, inference, accessibility, and concurrency treatment
+- UI-agent readiness: if `docs/ux-ui/ui-agent/` exists, each screen contract includes projected view slices, active versus latent states, anti-goals, data ranges, interaction states, responsive/hardening notes, copy requirements, mock data, and visual acceptance criteria
 - Transition readiness: every in-scope screen has matching entry, forward, back/exit, blocked/error, and re-entry paths where relevant
 - Context preservation: contextual actions preserve selection, cursor, scroll, draft, playback, focused item, route, or object state where relevant
-- Cross-screen design decisions: `design.md` contains concrete reusable UI decisions for navigation, action hierarchy, focus/input, data freshness, loading, empty, error, offline/degraded states, status indicators, provider/source identity, data density, layout constraints, copy, and accessibility
+- Cross-screen design decisions: `design.md` contains concrete reusable UI decisions for navigation, state-to-view and action hierarchy, focus/input, re-entry, inference supervision, data freshness, loading, empty, error, offline/degraded states, status indicators, provider/source identity, data density, layout constraints, copy, and accessibility
 
 **Score 1–5:** 1 = not started / 2 = major gaps / 3 = adequate / 4 = strong / 5 = complete / N/A = intentionally skipped
 

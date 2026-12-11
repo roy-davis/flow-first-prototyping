@@ -7,9 +7,11 @@ Detailed behavior for the condensed sprint and one-shot prototype flows.
 ### proto.sprint
 
 **Output:** All files from the 5-step condensed prototype flow
-**Runs:** proto.brief + proto.actors → proto.journeys + proto.stories + proto.outline → proto.flows + proto.states → proto.design → proto.map + proto.screens + proto.prepare + proto.ui + proto.continuity
+**Runs:** proto.brief + proto.actors → proto.journeys + proto.stories + proto.outline → proto.flows + proto.states → proto.design → proto.map + proto.statecharts + proto.project + proto.screens + proto.prepare + proto.ui + proto.continuity
 
-proto.sprint groups the 12 prototype commands into 5 steps. Each step asks for input once, runs its grouped commands, outputs all files for that step, then pauses for review before continuing. The standard checkpoint pattern applies within each step — validate, draft or complete, list assumptions, ask about gaps — but runs across all commands in the group before pausing.
+proto.sprint groups the 15 prototype commands into 5 steps. Each step asks for input once, runs its grouped commands, outputs all files for that step, then pauses for review before continuing. The standard checkpoint pattern applies within each step — validate, draft or complete, list assumptions, ask about gaps — but runs across all commands in the group before pausing.
+
+proto.sprint runs in explore mode by default (see Fidelity Modes in `SKILL.md`): lean screen specs, templates as ceilings not checklists. Say `commit mode` to run full depth.
 
 When running grouped commands within a step:
 - Ask for input once at the start of the step, not once per command
@@ -28,7 +30,7 @@ Stop phrase: "Step 1 complete. Reply with corrections or 'accept' to continue to
 Runs: proto.journeys + proto.stories + proto.outline
 Input question: Do you have existing journey maps, user stories, scenario notes, rough app structure, navigation, or screen-shape notes? Share a file path, paste content, or say "nothing."
 Outputs: `docs/ux-ui/journeys/overview.md`, `docs/ux-ui/journeys/[actor]-[scenario].md` (one per journey), `docs/ux-ui/journeys/journey-map.xlsx`, `docs/ux-ui/stories/overview.md`, `docs/ux-ui/stories/[actor]-[story].md` (one per story), `docs/ux-ui/app-outline.md`
-Note: After writing story files, update journeys/overview.md with story references. Generate app-outline.md as the early structure sanity check before flow and screen inventory work.
+Note: After writing story files, update journeys/overview.md with story references. Generate app-outline.md as the early structure sanity check before flow and screen inventory work. If the product shape is genuinely open, offer to run proto.explore before the outline so the user can pick between 2–4 concept directions rather than accepting the first shape drafted.
 Stop phrase: "Step 2 complete. Review the app outline carefully, then reply with corrections or 'accept' to continue to Step 3 — flows and states."
 
 **Step 3 — Structure**
@@ -44,11 +46,11 @@ Input question: Do you have an existing design system, design.md, or component l
 Outputs: `docs/ux-ui/design.md`
 Stop phrase: "Step 4 complete. Reply with corrections or 'accept' to continue to Step 5 — screens, prepare brief, and UI-agent handoff."
 
-**Step 5 — Screens, handoff, and continuity**
-Runs: proto.map + proto.screens + proto.prepare + proto.ui + proto.continuity
+**Step 5 — State charts, screen projection, screens, handoff, and continuity**
+Runs: proto.map + proto.statecharts + proto.project + proto.screens + proto.prepare + proto.ui + proto.continuity
 Input question: Do you have an existing screen list, screen specs, or prototype brief? Share a file path, paste content, or say "nothing." Also: which tool are you generating for — v0, Lovable, Bolt, Claude Design, Google Stitch, or other?
-Outputs: `docs/ux-ui/screens/inventory.md`, `docs/ux-ui/screens/sitemap.md`, `docs/ux-ui/screens/[screen-name].md` (one per screen), `docs/ux-ui/screens/page-state-design-links.csv`, `docs/ux-ui/prepare-brief.md`, `docs/ux-ui/ui-agent/README.md`, `docs/ux-ui/ui-agent/[screen-id]-[screen-name].md`, and `docs/ux-ui/flow-continuity-review.md`
-Stop phrase: "Sprint complete. Your prototype spec is ready in ./docs/ux-ui/. Use ./docs/ux-ui/ui-agent/ for UI generation. If generated screens feel disconnected, rerun proto.continuity with the feedback, then use proto.change to apply fixes."
+Outputs: `docs/ux-ui/screens/inventory.md`, `docs/ux-ui/screens/sitemap.md`, `docs/ux-ui/statecharts/index.md`, `docs/ux-ui/statecharts/application.md`, `docs/ux-ui/statecharts/pages/[screen-id]-[screen-name].md`, `docs/ux-ui/screen-projections/index.md`, `docs/ux-ui/screen-projections/[screen-id]-[screen-name].md`, `docs/ux-ui/screens/[screen-name].md`, `docs/ux-ui/screens/page-state-design-links.csv`, `docs/ux-ui/prepare-brief.md`, `docs/ux-ui/ui-agent/README.md`, `docs/ux-ui/ui-agent/[screen-id]-[screen-name].md`, and `docs/ux-ui/flow-continuity-review.md`
+Stop phrase: "Sprint complete. Inspect behavior in ./docs/ux-ui/statecharts/, hierarchy in ./docs/ux-ui/screen-projections/, and generation contracts in ./docs/ux-ui/ui-agent/. If generated screens feel overloaded or disconnected, rerun proto.continuity with the feedback, then use proto.change to apply fixes."
 
 ---
 
@@ -61,9 +63,10 @@ proto.oneshot takes one input — a product idea, PRD, notes, or file — and ge
 
 **Behaviour rules:**
 - Ask for input once at the very start. Do not pause again until all artifacts are written.
-- Use full human actors (not light mode) and non-human actor templates where relevant — a one-shot run needs maximum context for screen generation.
+- Run in explore mode: lean screen specs, templates as ceilings. A one-shot run is for reacting to a rendered concept fast, not for handoff-grade completeness — the user can upgrade to commit mode after reviewing.
+- Use full human actors (not light mode) and non-human actor templates where relevant.
 - Mark every output file with the provisional notice (the standard Step 6 rule applies to all files).
-- Generate artifacts in the correct dependency order: brief → actors → journeys → stories → app outline → flows → states → design → map → screens → prepare → UI-agent handoff → flow-continuity review.
+- Generate artifacts in the correct dependency order: brief → actors → journeys → stories → app outline → flows → states → design → map → state charts → state-to-view projections → screens → prepare → UI-agent handoff → flow-continuity review.
 - Apply the Story Sizing Rules when generating stories and flows. Prefer multiple small story files per journey over one epic-sized story. Do not collapse journey stages into a single story when stages imply separate decisions, screens, or outcomes.
 - After all files are written, print a consolidated list of all assumptions grouped by artifact, followed by all clarification questions grouped by artifact.
 - The clarification questions section should be actionable — each question names the artifact and field, explains why it matters, and suggests a default if the user wants to accept without answering.
@@ -81,11 +84,13 @@ proto.oneshot takes one input — a product idea, PRD, notes, or file — and ge
 7. `docs/ux-ui/data/states.md`
 8. `docs/ux-ui/design.md`
 9. `docs/ux-ui/screens/inventory.md` + `docs/ux-ui/screens/sitemap.md`
-10. `docs/ux-ui/screens/[screen-name].md` (one per screen)
-11. `docs/ux-ui/screens/page-state-design-links.csv`
-12. `docs/ux-ui/prepare-brief.md`
-13. `docs/ux-ui/ui-agent/README.md` + `docs/ux-ui/ui-agent/[screen-id]-[screen-name].md`
-14. `docs/ux-ui/flow-continuity-review.md`
+10. `docs/ux-ui/statecharts/index.md` + `docs/ux-ui/statecharts/application.md` + `docs/ux-ui/statecharts/pages/[screen-id]-[screen-name].md`
+11. `docs/ux-ui/screen-projections/index.md` + `docs/ux-ui/screen-projections/[screen-id]-[screen-name].md`
+12. `docs/ux-ui/screens/[screen-name].md` (one per screen)
+13. `docs/ux-ui/screens/page-state-design-links.csv`
+14. `docs/ux-ui/prepare-brief.md`
+15. `docs/ux-ui/ui-agent/README.md` + `docs/ux-ui/ui-agent/[screen-id]-[screen-name].md`
+16. `docs/ux-ui/flow-continuity-review.md`
 
 **End of output:**
 Print a summary in this format:
