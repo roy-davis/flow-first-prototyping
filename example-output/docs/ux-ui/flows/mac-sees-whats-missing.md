@@ -23,8 +23,8 @@ journey: JN01
   2. Short groups are listed first, each with the word "Missing" and the number.
   3. Mac goes to look. ← Track down the stragglers
   4. Mac taps "Count the ducks again".
-  5. Count opens at the ducks pen only (FL02 steps 1–7, single pen).
-  6. After the answer, Summary reopens with the new numbers.
+  5. Count opens at the ducks pen in recount mode (FL02 steps 1–7, single pen). "Back to previous pen" is not offered.
+  6. As soon as the ducks pen is answered, Summary reopens with the new numbers. Count never moves on to the next pen during a recount.
 - Decision points: Recount now, or save as is (FL04).
 - In-flow opportunities: None.
 - Interruption risks: Mac may be away for a long time looking; the count stays as it is (FL05 applies).

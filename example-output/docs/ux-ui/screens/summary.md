@@ -53,7 +53,7 @@ stories: [US03, US04, US08]
 | Action | Description | Precondition | Bucket | Surface | Visible when |
 |---|---|---|---|---|---|
 | Save tonight's count | Saves the count; backup queued | All pens answered | hero | Bottom, full width | `PG03_A` |
-| Save — 2 ducks missing | Same, label names what's missing | Shortfall or extra | hero | Bottom, full width | `PG03_B` |
+| Save — 2 ducks missing | Same, label names what's missing or extra | Shortfall or extra | hero | Bottom, full width | `PG03_B` |
 | Done | Returns Home | Saved | hero | Bottom, full width | `PG03_C`, `PG03_D` |
 | Count the ducks again | Opens that pen only | Group short or over | secondary | Inside the verdict card | `PG03_B` |
 | Count again | Opens that pen only | All home | secondary | Underlined link on each row | `PG03_A` |
@@ -83,6 +83,8 @@ stories: [US03, US04, US08]
 | Recount button | Count the ducks again |
 | Primary action label | Save tonight's count |
 | Primary action label (missing) | Save — 2 ducks missing |
+| Primary action label (extra) | Save — 1 extra sheep |
+| Primary action label (missing and extra) | Save — 2 ducks missing, 1 extra sheep |
 | Saved heading | Tonight's count is saved |
 | Backup line (waiting) | Saved on your phone. A copy will be kept safe when you have signal. |
 | Backup line (done) | Kept safe ✓ |
@@ -90,7 +92,7 @@ stories: [US03, US04, US08]
 
 ### Screen generation prompt
 
-Phone results screen for an elderly farmer after his evening animal count. A bordered verdict card at the top says the answer in one large sentence: "All 49 animals are home ✓" in deep green, or "2 ducks are missing" in calm brown-amber with a "!" symbol, never alarm red. When something is missing, the card holds a bordered "Count the ducks again" button. Below it, a simple list of 88pt rows (picture, name, "10 of 12 — Missing") with short groups first; on the all-home version each row has a quiet "Count again" link. One full-width 72pt barn-red button at the bottom: "Save tonight's count", or "Save — 2 ducks missing". After saving, the page shows "Tonight's count is saved", a plain backup line ("Saved on your phone. A copy will be kept safe when you have signal.", later "Kept safe ✓"), and a single "Done" button. No charts, percentages or tables. Words plus symbols, never colour alone.
+Phone results screen for an elderly farmer after his evening animal count. A bordered verdict card at the top says the answer in one large sentence: "All 49 animals are home ✓" in deep green, or "2 ducks are missing" in calm brown-amber with a "!" symbol, never alarm red. When something is missing, the card holds a bordered "Count the ducks again" button. Below it, a simple list of 88pt rows (picture, name, "10 of 12 — Missing") with short groups first; on the all-home version each row has a quiet "Count again" link. One full-width 72pt barn-red button at the bottom: "Save tonight's count", or "Save — 2 ducks missing" (for extras, "Save — 1 extra sheep"). After saving, the page shows "Tonight's count is saved", a plain backup line ("Saved on your phone. A copy will be kept safe when you have signal.", later "Kept safe ✓"), and a single "Done" button. No charts, percentages or tables. Words plus symbols, never colour alone.
 
 ### Deferred to commit mode
 

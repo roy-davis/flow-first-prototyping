@@ -44,7 +44,8 @@ Structural validator (`scripts/validate_statecharts.py`): page charts, applicati
 - None.
 
 ## Important smoothness issues
-- [ ] Single-pen recount is not its own chart state. Count reuses PG02_A, and "answering returns to Summary" lives only in the sitemap notes, chart notes and UI-agent contract. A generator could advance to the next pen instead. — source: statecharts/pages/pg02-count.md — fix: add a `Recounting one pen` state (PG02_D) to FL03 and ST-PG02 if generated output gets this wrong.
+- [x] Resolved 2026-12-11. Single-pen recount advanced to the next pen; TLA+ model checking confirmed it with a concrete trace. Fixed with recount guards on ST-PG02 (repair R1, verification/verification.md).
+- [x] Resolved 2026-12-11. Found by model checking, not by this review: carrying on a paused count re-entered Count at "Checking a pen" and lost the one-by-one running number, and a paused recount resumed on Summary. Fixed with a PG02_B entry edge (R2) and a "paused on Summary" guard on Home (R3).
 
 ## State-chart drift
 - None. Every sitemap edge has a page-chart exit, and every chart edge has a source flow.
@@ -65,12 +66,10 @@ Structural validator (`scripts/validate_statecharts.py`): page charts, applicati
 - Summary ↔ Count recount loop is intended. It ends when Mac saves.
 
 ## Missing return / recovery paths
-- Save label for an extra-animal verdict ("1 more sheep than usual") is not specified. — fix: add "Save — 1 extra sheep" to summary.md Content.
+- None. (Resolved 2026-12-11: the extra-animal save label "Save — 1 extra sheep" is now in summary.md Content and the PG03 UI-agent contract.)
 
 ## Repair plan
-1. Add the extra-animal save label to screens/summary.md Content, then rerun proto.ui.
-2. If generated Count screens advance past a recounted pen, add PG02_D Recounting one pen via proto.change, then rerun proto.statecharts, proto.project and proto.ui.
-3. Rerun proto.continuity.
+1. Rerun proto.continuity and the TLA+ check (verification/run_tlc.py) after any change to Count, Summary or Home behavior.
 
 ## Open questions
 1. Should picking up a paused count be primary weight on Home (a hero), given how much trust depends on it?

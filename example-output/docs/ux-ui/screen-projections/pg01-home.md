@@ -45,8 +45,8 @@ stories: [US01, US05, US06]
 |---|---|---|---|---|---|---|---|---|---|
 | PG01_A → tap Start tonight's count → Exit_PG02 | advance | US01 | Primary | High | Low | Easy | hero | Full-width 72pt barn-red button | PG01_A |
 | PG01_A → tap My animals → Exit_PG04 | advance | US06 | Primary | Low | Low | Easy | demoted | Large underlined link at the bottom | PG01_A |
-| PG01_B → tap Carry on counting, pens left → Exit_PG02 | resume | US05 | Supporting | Medium | Low | Easy | secondary | Largest control in the slice: full-width 64pt bordered button | PG01_B |
-| PG01_B → tap Carry on counting, all pens answered → Exit_PG03 | resume | US05 | Supporting | Medium | Low | Easy | secondary | Same control as the row above | PG01_B |
+| PG01_B → tap Carry on counting, paused on Count → Exit_PG02 | resume | US05 | Supporting | Medium | Low | Easy | secondary | Largest control in the slice: full-width 64pt bordered button | PG01_B |
+| PG01_B → tap Carry on counting, paused on Summary → Exit_PG03 | resume | US05 | Supporting | Medium | Low | Easy | secondary | Same control as the row above | PG01_B |
 | PG01_B → tap Start again → PG01_E | reset | US05 | Supporting | Medium | High | Irreversible | secondary | Underlined link below Carry on; guarded by PG01_E | PG01_B |
 | PG01_E → tap Yes, start again → PG01_A | reset | US05 | Supporting | Medium | High | Irreversible | secondary | Dark-outlined button in sheet, below Keep | PG01_E |
 | PG01_E → tap Keep my count → PG01_B | cancel | US05 | Supporting | Medium | Low | Easy | secondary | Filled button, first in sheet | PG01_E |

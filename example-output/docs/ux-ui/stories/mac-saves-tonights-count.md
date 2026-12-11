@@ -30,6 +30,7 @@ flows: [FL04]
 - Acceptance criteria:
   - One dominant button, "Save tonight's count", whether or not anything is missing.
   - If something is missing, the button says so: "Save — 2 ducks missing".
+  - If there are extra animals, the button says so: "Save — 1 extra sheep". With both: "Save — 2 ducks missing, 1 extra sheep".
   - After saving, a plain confirmation: "Tonight's count is saved".
   - The backup line reads "Kept safe" or "Saved on your phone. A copy will be kept safe when you have signal." It never looks like an error.
   - "Done" returns to Home, which now shows tonight's result.

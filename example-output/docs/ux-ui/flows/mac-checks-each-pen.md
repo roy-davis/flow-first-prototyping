@@ -26,8 +26,8 @@ journey: JN01
   5. If the running number passes the expected number, Count shows "More than usual": "That's 13 ducks. You usually have 12."
   6. Mac taps "Yes, keep 13" or "Take one off" and is back to counting.
   7. Mac taps "Done counting"; the number is recorded and the next pen shows.
-  8. Mac can tap "Back to the pigs" to change the previous pen's answer.
-  9. After the last pen's answer, Summary opens. ← Hear the verdict
+  8. Mac can tap "Back to the pigs" to change the previous pen's answer. Not offered during a single-pen recount.
+  9. After the last pen's answer, or after the one pen in a recount from Summary, Summary opens. ← Hear the verdict
 - Decision points: All here or count; done counting; keep an over-count or take one off.
 - In-flow opportunities: Over-count could offer "add to my list" — deferred (cut-ledger).
 - Interruption risks: Phone calls and loose animals mid-pen; every tap is saved so nothing is lost (FL05).
@@ -37,7 +37,7 @@ journey: JN01
   - All here: record expected number, next pen.
   - Count one by one: running number, then Done counting.
   - Count above expected: "More than usual" check.
-  - Last pen answered: Summary.
+  - Last pen answered, or recounting one pen: Summary.
 - Error paths: None beyond input failures (local only).
 - Abandon and reset behavior: Pause only — "Stop for now" keeps everything and goes Home. Cancel is absorbed into Home's "Start again" (cut-ledger). No reset inside Count.
 - Exit states: Summary open with all pens answered; Home with count paused.

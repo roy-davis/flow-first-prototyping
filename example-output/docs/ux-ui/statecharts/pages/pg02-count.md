@@ -20,18 +20,19 @@ stateDiagram-v2
     state "Exit → PG01 Home" as Exit_PG01
 
     [*] --> PG02_A: Count opened at a pen
-    PG02_A --> PG02_A: tap Yes all here, more pens
-    PG02_A --> Exit_PG03: tap Yes all here, last pen
+    [*] --> PG02_B: Count resumed while counting one by one
+    PG02_A --> PG02_A: tap Yes all here, more pens, not recounting
+    PG02_A --> Exit_PG03: tap Yes all here, last pen or recounting
     PG02_A --> PG02_B: tap No, let me count them
-    PG02_A --> PG02_A: tap Back to previous pen
+    PG02_A --> PG02_A: tap Back to previous pen, not recounting
     PG02_A --> Exit_PG01: tap Stop for now
     PG02_B --> PG02_B: tap plus
     PG02_B --> PG02_B: tap minus
     PG02_B --> PG02_C: running number passes expected
     PG02_C --> PG02_B: tap Yes, keep the number
     PG02_C --> PG02_B: tap Take one off
-    PG02_B --> PG02_A: tap Done counting, more pens
-    PG02_B --> Exit_PG03: tap Done counting, last pen
+    PG02_B --> PG02_A: tap Done counting, more pens, not recounting
+    PG02_B --> Exit_PG03: tap Done counting, last pen or recounting
     PG02_B --> Exit_PG01: tap Stop for now
     Exit_PG03 --> [*]
     Exit_PG01 --> [*]
@@ -41,24 +42,25 @@ stateDiagram-v2
 
 | From | Trigger | To | Kind | Mapped story | Source evidence | Notes |
 |---|---|---|---|---|---|---|
-| [*] | Count opened at a pen | PG02_A | system | — (system) | FL02 step 1 | Entry from Home or Summary; restores pen and number |
-| PG02_A | tap Yes all here, more pens | PG02_A | advance | US02 | FL02 step 2 | Records expected number, shows next pen |
-| PG02_A | tap Yes all here, last pen | Exit_PG03 | advance | US02 | FL02 step 9 | Also used in single-pen recount |
+| [*] | Count opened at a pen | PG02_A | system | — (system) | FL02 step 1, FL03 step 5 | Entry from Home or Summary; Summary entry sets recount mode |
+| [*] | Count resumed while counting one by one | PG02_B | system | — (system) | FL05 step 4 | Restores the running number (R2) |
+| PG02_A | tap Yes all here, more pens, not recounting | PG02_A | advance | US02 | FL02 step 2 | Records expected number, shows next pen |
+| PG02_A | tap Yes all here, last pen or recounting | Exit_PG03 | advance | US02 | FL02 step 9, FL03 step 6 | Recount always returns to Summary (R1) |
 | PG02_A | tap No, let me count them | PG02_B | advance | US02 | FL02 step 3 | |
-| PG02_A | tap Back to previous pen | PG02_A | advance | US02 | FL02 step 8 | Hidden on pen 1 |
+| PG02_A | tap Back to previous pen, not recounting | PG02_A | advance | US02 | FL02 step 8 | Hidden on pen 1 and during a recount |
 | PG02_A | tap Stop for now | Exit_PG01 | pause | US05 | FL05 step 1 | Never confirmed |
 | PG02_B | tap plus | PG02_B | advance | US02 | FL02 step 4 | Debounced 300ms |
 | PG02_B | tap minus | PG02_B | advance | US02 | FL02 step 4 | Disabled at 0 |
 | PG02_B | running number passes expected | PG02_C | system | — (system) | FL02 step 5 | Out-of-range input failure |
 | PG02_C | tap Yes, keep the number | PG02_B | recover | US02 | FL02 step 6 | |
 | PG02_C | tap Take one off | PG02_B | recover | US02 | FL02 step 6 | |
-| PG02_B | tap Done counting, more pens | PG02_A | advance | US02 | FL02 step 7 | |
-| PG02_B | tap Done counting, last pen | Exit_PG03 | advance | US02 | FL02 step 9 | |
+| PG02_B | tap Done counting, more pens, not recounting | PG02_A | advance | US02 | FL02 step 7 | |
+| PG02_B | tap Done counting, last pen or recounting | Exit_PG03 | advance | US02 | FL02 step 9, FL03 step 6 | Recount always returns to Summary (R1) |
 | PG02_B | tap Stop for now | Exit_PG01 | pause | US05 | FL05 step 1 | Keeps running number |
 
 ## Coverage notes
 
-- Entry states: PG02_A (restored to PG02_B if Mac paused mid-count)
+- Entry states: PG02_A (start, recount, or resume while checking); PG02_B (resume while counting one by one, with the running number)
 - Local states: PG02_B, PG02_C
 - State-family applicability: Idle PG02_A (expected number shown on arrival); Active PG02_B (number updates on every tap, instantly); Interrupted handled by pause exit to PG01 (pen and running number preserved); Complete Exit_PG03 (last pen answered); Error/Degraded PG02_C (count above expected) — recovered by keep or take one off.
 - Boundary-event applicability: APP_BACKGROUNDED — every tap is already persisted, no state change; APP_FOREGROUNDED — same pen, same number, same state; SESSION_RESTORED — lands on PG01_B, not here; CONNECTION_LOST N/A — counting is local; PERMISSION_REVOKED N/A; DUPLICATE_ACTION — 300ms debounce on plus and Yes all here.
@@ -68,4 +70,5 @@ stateDiagram-v2
 - Exit destinations: PG03, PG01
 - Recovery paths: PG02_C → PG02_B
 - Cancel / reset / pause: Pause only (Stop for now). Cancel is absorbed into Home's Start again (cut-ledger). No reset on this page.
+- Recount mode: set when Count is entered from Summary; answering the pen returns to Summary and Back to previous pen is hidden.
 - Gaps: None

@@ -28,8 +28,8 @@ stateDiagram-v2
     [*] --> PG01_D: app opened, animal list empty
     PG01_A --> Exit_PG02: tap Start tonight's count
     PG01_A --> Exit_PG04: tap My animals
-    PG01_B --> Exit_PG02: tap Carry on counting, pens left
-    PG01_B --> Exit_PG03: tap Carry on counting, all pens answered
+    PG01_B --> Exit_PG02: tap Carry on counting, paused on Count
+    PG01_B --> Exit_PG03: tap Carry on counting, paused on Summary
     PG01_B --> PG01_E: tap Start again
     PG01_E --> PG01_A: tap Yes, start again
     PG01_E --> PG01_B: tap Keep my count
@@ -54,8 +54,8 @@ One row per Mermaid edge. `Mapped story` is the story that owns the transition; 
 | [*] | app opened, animal list empty | PG01_D | system | — (system) | FL01 branch | |
 | PG01_A | tap Start tonight's count | Exit_PG02 | advance | US01 | FL01 step 2 | |
 | PG01_A | tap My animals | Exit_PG04 | advance | US06 | FL06 step 1 | |
-| PG01_B | tap Carry on counting, pens left | Exit_PG02 | resume | US05 | FL05 step 3 | Same control as the next row |
-| PG01_B | tap Carry on counting, all pens answered | Exit_PG03 | resume | US05 | FL05 branch | Same control; guard decides destination |
+| PG01_B | tap Carry on counting, paused on Count | Exit_PG02 | resume | US05 | FL05 step 3 | Same control as the next row; restores pen, mode and number |
+| PG01_B | tap Carry on counting, paused on Summary | Exit_PG03 | resume | US05 | FL05 branch | Same control; guard is where he paused (R3) |
 | PG01_B | tap Start again | PG01_E | reset | US05 | FL05 branch | Opens confirmation |
 | PG01_E | tap Yes, start again | PG01_A | reset | US05 | FL05 branch | Clears tonight's answers |
 | PG01_E | tap Keep my count | PG01_B | cancel | US05 | FL05 branch | Abandons the reset, keeps the count |

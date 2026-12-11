@@ -43,8 +43,8 @@ stories: [US02, US05]
 
 | State | Description | Transitions |
 |---|---|---|
-| `PG02_A` Checking a pen | Picture, name, "Are all 12 ducks in?", pen progress | Yes → next pen or Summary; No → PG02_B; Back → previous pen; Stop → Home |
-| `PG02_B` Counting one by one | Huge running number, "+" and "−", "of 12 ducks" | + / − update; Done → next pen or Summary; passes expected → PG02_C; Stop → Home |
+| `PG02_A` Checking a pen | Picture, name, "Are all 12 ducks in?", pen progress | Yes → next pen, or Summary after the last pen or a recount; No → PG02_B; Back → previous pen (not during a recount); Stop → Home |
+| `PG02_B` Counting one by one | Huge running number, "+" and "−", "of 12 ducks". Resuming lands here with the same number. | + / − update; Done → next pen, or Summary after the last pen or a recount; passes expected → PG02_C; Stop → Home |
 | `PG02_C` More than usual | Inline card under the number | Keep or take one off → PG02_B |
 
 ### Actions
@@ -54,7 +54,7 @@ stories: [US02, US05]
 | Yes, all 12 are here | Records the expected number; next pen | Pen shown | hero | Bottom, full width | `PG02_A` |
 | + | Adds one to the running number | Counting | hero | Bottom centre, 160pt circle | `PG02_B` |
 | No, let me count them | Switches to counting one by one | Pen shown | secondary | Under the hero | `PG02_A` |
-| Back to the pigs | Reopens the previous pen | Not pen 1 | secondary | Top left, labelled | `PG02_A` |
+| Back to the pigs | Reopens the previous pen | Not pen 1, not recounting | secondary | Top left, labelled | `PG02_A` |
 | − | Takes one off the running number | Number above 0 | secondary | Left of "+", 72pt | `PG02_B` |
 | Done counting | Records the running number; next pen | Counting | secondary | Under the counter | `PG02_B` |
 | Stop for now | Keeps everything; returns Home | Always | secondary | Top right, labelled | `PG02_A`, `PG02_B` |
@@ -75,6 +75,7 @@ stories: [US02, US05]
 | Element | Copy |
 |---|---|
 | Progress | Pen 3 of 6 |
+| Progress (recount) | Counting the ducks again |
 | Animal heading | Ducks |
 | Question | Are all 12 ducks in? |
 | Primary action label | Yes, all 12 are here |

@@ -48,7 +48,7 @@ Buckets are copied from the projection, never re-decided.
 | State | Description | Transitions |
 |---|---|---|
 | `PG01_A` Ready to count | Date in words, one sentence, one big button | Start → Count; My animals → My Animals |
-| `PG01_B` Count paused | Card: which animal he was on and how many pens are done | Carry on → Count or Summary; Start again → PG01_E |
+| `PG01_B` Count paused | Card: which animal he was on and how many pens are done | Carry on → where he paused (Count or Summary); Start again → PG01_E |
 | `PG01_C` Counted tonight | Tonight's verdict card with time and backup line | Count again → Count; My animals → My Animals |
 | `PG01_D` No animals yet | Picture of an empty field, one sentence, one button | Add my animals → My Animals |
 | `PG01_E` Start again check | Bottom sheet confirming that tonight's answers will be cleared | Keep → PG01_B; Yes → PG01_A |
@@ -59,7 +59,7 @@ Buckets are copied from the projection, never re-decided.
 |---|---|---|---|---|---|
 | Start tonight's count | Creates tonight's count, opens pen 1 | Animals listed, no count tonight | hero | Bottom of main area | `PG01_A` |
 | Add my animals | Opens My Animals, empty | List empty | hero | Bottom of main area | `PG01_D` |
-| Carry on counting | Opens the paused pen, or Summary | Paused count | secondary | Bottom of main area, largest control | `PG01_B` |
+| Carry on counting | Opens Count at the same pen, mode and number, or Summary if paused there | Paused count | secondary | Bottom of main area, largest control | `PG01_B` |
 | Start again | Opens the confirmation sheet | Paused count | secondary | Underlined link below Carry on | `PG01_B` |
 | Keep my count | Closes the sheet, nothing changes | Sheet open | secondary | Sheet, first, filled | `PG01_E` |
 | Yes, start again | Clears tonight's answers | Sheet open | secondary | Sheet, second, outlined | `PG01_E` |

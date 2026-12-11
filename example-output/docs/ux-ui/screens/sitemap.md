@@ -13,10 +13,10 @@
 | From | Trigger | To | Resulting state | Return / back behaviour | Notes |
 |---|---|---|---|---|---|
 | Home | tap Start tonight's count, or Count again | Count | Checking a pen (pen 1) | Stop for now returns Home, count paused | |
-| Home | tap Carry on counting, pens left | Count | Checking a pen or Counting one by one, as left | Stop for now returns Home | Resume |
-| Home | tap Carry on counting, all pens answered | Summary | All home or Some missing | — | Resume after last pen |
+| Home | tap Carry on counting, paused on Count | Count | Same pen, mode and running number as left | Stop for now returns Home | Resume |
+| Home | tap Carry on counting, paused on Summary | Summary | All home or Some missing | — | Resume on Summary |
 | Home | tap My animals, or Add my animals | My Animals | Animal list or No animals yet | Back returns Home | Hidden while a count is paused |
-| Count | last pen answered | Summary | All home or Some missing | Count again on a group row | |
+| Count | last pen answered, or recount pen answered | Summary | All home or Some missing | Count again on a group row | |
 | Count | tap Stop for now, or OS back | Home | Count paused | Carry on counting | Pause |
 | Summary | tap Count the ducks again, or Count again on a group row | Count | Checking a pen (single pen) | Answer returns to Summary | Recount |
 | Summary | tap Done | Home | Counted tonight | — | After saving only |

@@ -23,8 +23,8 @@ stories: [US02, US05]
 
 | Family | Applicable | Chart state aliases | Evidence / N/A reason | Re-entry implication |
 |---|---|---|---|---|
-| Idle | Yes | PG02_A | Question with expected number on arrival | Restored to same pen |
-| Active / in progress | Yes | PG02_B | Running number updates instantly per tap | Restored with same running number |
+| Idle | Yes | PG02_A | Question with expected number on arrival | Restored to same pen and mode |
+| Active / in progress | Yes | PG02_B | Running number updates instantly per tap | Re-entered directly at PG02_B with the same running number |
 | Paused / interrupted | Yes | Exit_PG01 (pause) | Stop for now or leaving the app keeps everything | Re-entry via Home Count paused |
 | Complete / elapsed | Yes | Exit_PG03 | Last pen answered | — |
 | Error / degraded | Yes | PG02_C | Count above expected | Resolved inline, number kept |
@@ -43,15 +43,15 @@ stories: [US02, US05]
 
 | From → trigger → to | Kind | Story | Centrality | Frequency | Consequence | Reversibility | Bucket | UI treatment | Visibility condition |
 |---|---|---|---|---|---|---|---|---|---|
-| PG02_A → tap Yes all here, more pens → PG02_A | advance | US02 | Primary | High | Medium | Easy | hero | Full-width 72pt barn-red button, label carries number | PG02_A |
-| PG02_A → tap Yes all here, last pen → Exit_PG03 | advance | US02 | Primary | High | Medium | Easy | hero | Same control as the row above | PG02_A, last pen |
+| PG02_A → tap Yes all here, more pens, not recounting → PG02_A | advance | US02 | Primary | High | Medium | Easy | hero | Full-width 72pt barn-red button, label carries number | PG02_A |
+| PG02_A → tap Yes all here, last pen or recounting → Exit_PG03 | advance | US02 | Primary | High | Medium | Easy | hero | Same control as the row above | PG02_A, last pen or recounting |
 | PG02_A → tap No, let me count them → PG02_B | advance | US02 | Primary | High | Low | Easy | secondary | Full-width 64pt bordered button under hero | PG02_A |
-| PG02_A → tap Back to previous pen → PG02_A | advance | US02 | Primary | High | Low | Easy | secondary | Labelled button top left, names the previous animal | PG02_A, not on pen 1 |
+| PG02_A → tap Back to previous pen, not recounting → PG02_A | advance | US02 | Primary | High | Low | Easy | secondary | Labelled button top left, names the previous animal | PG02_A, not on pen 1, not recounting |
 | PG02_A → tap Stop for now → Exit_PG01 | pause | US05 | Supporting | Medium | Low | Easy | secondary | Labelled button top right | PG02_A |
 | PG02_B → tap plus → PG02_B | advance | US02 | Primary | High | Low | Easy | hero | Circular 160pt "+" button in thumb zone | PG02_B |
 | PG02_B → tap minus → PG02_B | advance | US02 | Primary | High | Low | Easy | secondary | 72pt "−" button to the left, well spaced | PG02_B |
-| PG02_B → tap Done counting, more pens → PG02_A | advance | US02 | Primary | High | Medium | Easy | secondary | Full-width bordered button below the counter | PG02_B |
-| PG02_B → tap Done counting, last pen → Exit_PG03 | advance | US02 | Primary | High | Medium | Easy | secondary | Same control as the row above | PG02_B, last pen |
+| PG02_B → tap Done counting, more pens, not recounting → PG02_A | advance | US02 | Primary | High | Medium | Easy | secondary | Full-width bordered button below the counter | PG02_B |
+| PG02_B → tap Done counting, last pen or recounting → Exit_PG03 | advance | US02 | Primary | High | Medium | Easy | secondary | Same control as the row above | PG02_B, last pen or recounting |
 | PG02_B → tap Stop for now → Exit_PG01 | pause | US05 | Supporting | Medium | Low | Easy | secondary | Labelled button top right | PG02_B |
 | PG02_B → running number passes expected → PG02_C | system | — | — | — | — | — | system | Inline card slides in under the number | PG02_B |
 | PG02_C → tap Yes, keep the number → PG02_B | recover | US02 | Primary | High | Low | Easy | latent | Card button | PG02_C |
@@ -61,8 +61,8 @@ stories: [US02, US05]
 
 | Behavioral state aliases | View slice / variant | Entry condition | Hero action | Secondary actions | Demoted actions | Latent actions | Exit or recovery | Accessibility event / focus |
 |---|---|---|---|---|---|---|---|---|
-| PG02_A | Checking a pen | Pen opened | Yes, all 12 are here | No, let me count them; Back to the pigs; Stop for now | — | — | Next pen, Exit_PG03, Exit_PG01 | Announce "Pen 3 of 6. Ducks. Are all 12 ducks in?" Focus on the question heading |
-| PG02_B | Counting one by one | No, let me count them | plus | minus; Done counting; Stop for now | — | — | PG02_A, Exit_PG03, Exit_PG01 | Announce the number after each tap, politely; focus stays on plus |
+| PG02_A | Checking a pen | Pen opened, or resumed while checking | Yes, all 12 are here | No, let me count them; Back to the pigs; Stop for now | — | — | Next pen, Exit_PG03, Exit_PG01 | Announce "Pen 3 of 6. Ducks. Are all 12 ducks in?" Focus on the question heading |
+| PG02_B | Counting one by one | No, let me count them, or resumed while counting | plus | minus; Done counting; Stop for now | — | — | PG02_A, Exit_PG03, Exit_PG01 | Announce the number after each tap, politely; focus stays on plus |
 | PG02_C | More than usual (inline card within Counting one by one) | Number passes expected | — | — | — | Yes, keep 13; Take one off | PG02_B | Announce "That's 13 ducks. You usually have 12." Focus moves to card; returns to plus |
 
 ## Density decision
@@ -73,6 +73,7 @@ stories: [US02, US05]
 - Independent setup decisions / parameters: 0
 - Partition treatment: Mode switch inside one screen (Checking vs Counting one by one; only the active mode's controls are mounted) and a contextual card for More than usual
 - Exception and reason: None
+- Recount mode (R1): during a recount from Summary, Back to previous pen is not shown, leaving 2 secondaries in Checking a pen.
 - Gauntlet outcome if a ceiling was breached: N/A. Cancel count was absorbed into Home's Start again before projection (cut-ledger).
 
 ## Intent semantics

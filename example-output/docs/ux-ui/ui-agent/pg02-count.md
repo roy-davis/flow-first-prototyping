@@ -48,7 +48,7 @@ CORE INTENT AND ACTION HIERARCHY:
 VIEW SLICES TO RENDER — follow the state-to-view projection; do not create one artboard per behavioral state automatically:
 
 VIEW SLICE 1 — CHECKING A PEN — states: PG02_A
-Top bar: labelled "Back to the pigs" at left (hidden on pen 1), labelled "Stop for now" at right, and "Pen 3 of 6" centred beneath. Upper half: a 160px friendly duck illustration and the heading "Ducks". The question "Are all 12 ducks in?" at 28px bold. Bottom half: a full-width 72pt barn-red "Yes, all 12 are here", and below it a 64pt bordered "No, let me count them".
+Top bar: labelled "Back to the pigs" at left (hidden on pen 1 and during a recount), labelled "Stop for now" at right, and "Pen 3 of 6" centred beneath (during a recount from Summary: "Counting the ducks again"). Upper half: a 160px friendly duck illustration and the heading "Ducks". The question "Are all 12 ducks in?" at 28px bold. Bottom half: a full-width 72pt barn-red "Yes, all 12 are here", and below it a 64pt bordered "No, let me count them".
 
 VIEW SLICE 2 — COUNTING ONE BY ONE — states: PG02_B
 Same top bar and animal heading. The question is replaced by a giant 120px running number ("10") with "of 12 ducks" beneath (or "None counted yet" at 0). Bottom half: a 160pt round barn-red "+" in the thumb zone, a 72pt bordered "−" to its left with clear space between them, and a full-width bordered "Done counting" below. "−" is disabled at 0.
@@ -57,13 +57,13 @@ VIEW SLICE 3 — MORE THAN USUAL — states: PG02_C
 Within Counting one by one, an inline card with a blue border and "+" symbol appears directly under the running number: "That's 13 ducks." / "You usually have 12. Is there a new one?" with two 64pt buttons, "Yes, keep 13" and "Take one off". The "+" stays visible but the card takes focus.
 
 ACTIONS:
-- Yes, all 12 are here -> record 12; next pen, or Summary after the last pen — bucket: hero — kind: advance
+- Yes, all 12 are here -> record 12; next pen, or Summary after the last pen or during a recount — bucket: hero — kind: advance
 - No, let me count them -> Counting one by one — bucket: secondary — kind: advance
-- Back to the pigs -> previous pen, Checking a pen — bucket: secondary — kind: advance
+- Back to the pigs -> previous pen, Checking a pen; not shown during a recount — bucket: secondary — kind: advance
 - Stop for now -> Home, Count paused — bucket: secondary — kind: pause
 - + -> running number +1 — bucket: hero — kind: advance
 - − -> running number −1 — bucket: secondary — kind: advance
-- Done counting -> record the running number; next pen, or Summary — bucket: secondary — kind: advance
+- Done counting -> record the running number; next pen, or Summary after the last pen or during a recount — bucket: secondary — kind: advance
 - Yes, keep 13 -> close card, keep counting — bucket: latent — kind: recover
 - Take one off -> running number −1, close card — bucket: latent — kind: recover
 
@@ -74,7 +74,7 @@ TRANSITION CONTRACT:
 - Entry from: Home (Start tonight's count, Carry on counting, Count again) or Summary (Count the ducks again, Count again on a row).
 - Primary forward path: Yes, all N are here on each pen -> PG03 Summary after the last pen.
 - Back / exit path: Stop for now or OS back -> PG01 Home, Count paused.
-- Resume / re-entry path: Carry on counting reopens the same pen and running number.
+- Resume / re-entry path: Carry on counting reopens the same pen in the same mode: Checking a pen, or Counting one by one with the same running number.
 - Blocked / error path: More than usual card; − disabled at 0.
 - Forbidden transitions: No Cancel or Start again on this screen; no jump to My Animals; in single-pen recount, answering returns to Summary, not the next pen.
 
@@ -93,18 +93,19 @@ stateDiagram-v2
     state "Exit → PG01 Home" as Exit_PG01
 
     [*] --> PG02_A: Count opened at a pen
-    PG02_A --> PG02_A: tap Yes all here, more pens
-    PG02_A --> Exit_PG03: tap Yes all here, last pen
+    [*] --> PG02_B: Count resumed while counting one by one
+    PG02_A --> PG02_A: tap Yes all here, more pens, not recounting
+    PG02_A --> Exit_PG03: tap Yes all here, last pen or recounting
     PG02_A --> PG02_B: tap No, let me count them
-    PG02_A --> PG02_A: tap Back to previous pen
+    PG02_A --> PG02_A: tap Back to previous pen, not recounting
     PG02_A --> Exit_PG01: tap Stop for now
     PG02_B --> PG02_B: tap plus
     PG02_B --> PG02_B: tap minus
     PG02_B --> PG02_C: running number passes expected
     PG02_C --> PG02_B: tap Yes, keep the number
     PG02_C --> PG02_B: tap Take one off
-    PG02_B --> PG02_A: tap Done counting, more pens
-    PG02_B --> Exit_PG03: tap Done counting, last pen
+    PG02_B --> PG02_A: tap Done counting, more pens, not recounting
+    PG02_B --> Exit_PG03: tap Done counting, last pen or recounting
     PG02_B --> Exit_PG01: tap Stop for now
     Exit_PG03 --> [*]
     Exit_PG01 --> [*]
@@ -152,6 +153,7 @@ LAYOUT REGIONS:
 
 CONTENT:
 - Progress: Pen 3 of 6
+- Progress (recount): Counting the ducks again
 - Animal heading: Ducks
 - Question: Are all 12 ducks in?
 - Hero button: Yes, all 12 are here

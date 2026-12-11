@@ -22,16 +22,16 @@ journey: JN01
   1. Mac taps "Stop for now" (or the phone rings). The count is already saved. ← Pick up after an interruption
   2. Home shows "Count paused": "You were counting the sheep. 3 of 6 pens done."
   3. Mac taps "Carry on counting".
-  4. Count opens at the same pen with the same running number. ← Check each pen
+  4. Count opens at the same pen, in the same mode, with the same running number: "Checking a pen" if he was answering the question, "Counting one by one" with his number if he was counting. ← Check each pen
 - Decision points: Carry on, or start again.
 - In-flow opportunities: None.
 - Interruption risks: This flow is the interruption treatment.
 - Input modalities: Single tap. Failure: accidental "Start again" is guarded by a confirmation.
 - Boundary events and re-entry: APP_BACKGROUNDED → persisted. SESSION_RESTORED or DEVICE_REBOOT → Home "Count paused". Paused count from a previous day → same state, labelled "from yesterday".
 - Branches:
-  - Carry on: Count at the same pen and number.
+  - Carry on, paused on Count: Count at the same pen, mode and number (including a single-pen recount, which stays a recount).
   - Start again: confirmation "Start the count again? The 3 pens you've done tonight will be cleared." → Home "Ready to count".
-  - Paused after all pens were answered: carrying on opens Summary instead of Count.
+  - Paused on Summary: carrying on opens Summary. The guard is where he paused, not whether every pen has an answer, because a paused recount also has every pen answered.
 - Error paths: None.
 - Abandon and reset behavior: Pause ("Stop for now") keeps everything and is never confirmed. Resume ("Carry on counting") returns to the exact place. Reset ("Start again") clears tonight's answers and returns to "Ready to count", always confirmed. There is no separate cancel.
 - Exit states: Count at the same pen; Home "Ready to count" after reset.

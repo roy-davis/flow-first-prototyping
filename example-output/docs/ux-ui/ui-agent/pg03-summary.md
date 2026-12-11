@@ -51,7 +51,7 @@ VIEW SLICE 1 — ALL HOME — states: PG03_A
 Heading "Tonight's count". A green-bordered verdict card: "All 49 animals are home ✓". Below it, six 88pt rows (picture, "Cows — 6 of 6"), each with a quiet underlined "Count again" at the right. Bottom: barn-red "Save tonight's count".
 
 VIEW SLICE 2 — SOME MISSING — states: PG03_B
-Same layout. A brown-amber-bordered verdict card with "!": "2 ducks are missing", containing a 64pt bordered "Count the ducks again". The Ducks row comes first: "Ducks — 10 of 12 — Missing" in brown-amber bold with "!". Other rows follow without row links. Bottom: barn-red "Save — 2 ducks missing".
+Same layout. A brown-amber-bordered verdict card with "!": "2 ducks are missing", containing a 64pt bordered "Count the ducks again". The Ducks row comes first: "Ducks — 10 of 12 — Missing" in brown-amber bold with "!". Other rows follow without row links. Bottom: barn-red "Save — 2 ducks missing". When the verdict is an extra animal ("1 more sheep than usual", blue border with "+"), the button reads "Save — 1 extra sheep"; with both, "Save — 2 ducks missing, 1 extra sheep".
 
 VIEW SLICE 3 — SAVED — states: PG03_C, PG03_D
 The verdict card collapses to one line above a green-bordered confirmation card: "Tonight's count is saved". The backup line under it reads "Saved on your phone. A copy will be kept safe when you have signal." (PG03_C), then changes in place to "Kept safe ✓" (PG03_D). The group list is hidden. Bottom: barn-red "Done".
@@ -155,6 +155,8 @@ CONTENT:
 - Recount button: Count the ducks again
 - Save button: Save tonight's count
 - Save button (missing): Save — 2 ducks missing
+- Save button (extra): Save — 1 extra sheep
+- Save button (missing and extra): Save — 2 ducks missing, 1 extra sheep
 - Saved heading: Tonight's count is saved
 - Backup line (waiting): Saved on your phone. A copy will be kept safe when you have signal.
 - Backup line (done): Kept safe ✓

@@ -14,9 +14,9 @@ stateDiagram-v2
 
     [*] --> PG01: app launch
     PG01 --> PG02: Start tonight's count, Carry on counting, Count again
-    PG01 --> PG03: Carry on counting, all pens answered
+    PG01 --> PG03: Carry on counting, paused on Summary
     PG01 --> PG04: My animals, Add my animals
-    PG02 --> PG03: last pen answered
+    PG02 --> PG03: last pen or recount pen answered
     PG02 --> PG01: Stop for now
     PG03 --> PG02: Count again on a group row
     PG03 --> PG01: Done

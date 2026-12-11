@@ -65,7 +65,7 @@ A bottom sheet over Count paused with a 60% scrim. Heading "Start the count agai
 ACTIONS:
 - Start tonight's count -> Count, pen 1 — bucket: hero — kind: advance
 - Add my animals -> My Animals, No animals yet — bucket: hero — kind: advance
-- Carry on counting -> Count at the paused pen, or Summary if all pens were answered — bucket: secondary — kind: resume
+- Carry on counting -> Count at the same pen, mode and running number, or Summary if he paused there — bucket: secondary — kind: resume
 - Start again -> Start again check sheet — bucket: secondary — kind: reset
 - Keep my count -> Count paused — bucket: secondary — kind: cancel
 - Yes, start again -> Ready to count — bucket: secondary — kind: reset
@@ -85,7 +85,7 @@ TRANSITION CONTRACT:
 
 INTERRUPTION AND RE-ENTRY:
 - Applicable boundary events: SESSION_RESTORED and DEVICE_REBOOT -> Count paused, rebuilt from the saved count. CONNECTION_RESTORED -> backup line changes in Counted tonight.
-- Persisted re-entry: Paused card shows the animal and pens done; Carry on counting and Start again.
+- Persisted re-entry: Paused card shows the animal and pens done; Carry on counting returns to exactly where he paused (a recount stays a recount); Start again.
 - No-silent-reset rule: A paused count is never cleared without the Start again check.
 
 INTERACTION STATE CHART:
@@ -106,8 +106,8 @@ stateDiagram-v2
     [*] --> PG01_D: app opened, animal list empty
     PG01_A --> Exit_PG02: tap Start tonight's count
     PG01_A --> Exit_PG04: tap My animals
-    PG01_B --> Exit_PG02: tap Carry on counting, pens left
-    PG01_B --> Exit_PG03: tap Carry on counting, all pens answered
+    PG01_B --> Exit_PG02: tap Carry on counting, paused on Count
+    PG01_B --> Exit_PG03: tap Carry on counting, paused on Summary
     PG01_B --> PG01_E: tap Start again
     PG01_E --> PG01_A: tap Yes, start again
     PG01_E --> PG01_B: tap Keep my count

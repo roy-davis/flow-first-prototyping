@@ -32,8 +32,8 @@
 |---|---|---|---|---|
 | C1 | Start tonight's count | C2 | Mac | Animal list not empty |
 | C2 | Stop for now or app left | C3 | Mac / OS | — |
-| C3 | Carry on counting | C2 | Mac | Paused before last pen |
-| C3 | Carry on counting | C4 | Mac | All pens answered before pausing |
+| C3 | Carry on counting | C2 | Mac | Paused on Count |
+| C3 | Carry on counting | C4 | Mac | Paused on Summary |
 | C3 | Start again confirmed | C6 | Mac | — |
 | C2 | Last pen answered | C4 | Mac | — |
 | C4 | Count again on a group row | C2 | Mac | — |
@@ -46,7 +46,7 @@
 | State | Allowed | Blocked | Hidden |
 |---|---|---|---|
 | Not started | Start tonight's count, My animals | — | Carry on, Save |
-| In progress | Yes all here, Count one by one, +, −, Done counting, Back to previous pen, Stop for now | − at 0 | My animals, Save |
+| In progress | Yes all here, Count one by one, +, −, Done counting, Back to previous pen, Stop for now | − at 0; Back to previous pen during a recount | My animals, Save |
 | Paused | Carry on counting, Start again | — | My animals, Start tonight's count |
 | All answered | Save, Count again on a group row | — | My animals |
 | Saved | Done, Count again, My animals | — | Save |
@@ -66,8 +66,8 @@ stateDiagram-v2
     [*] --> C1
     C1 --> C2: Start tonight's count
     C2 --> C3: Stop for now or app left
-    C3 --> C2: Carry on counting, pens left
-    C3 --> C4: Carry on counting, all answered
+    C3 --> C2: Carry on counting, paused on Count
+    C3 --> C4: Carry on counting, paused on Summary
     C3 --> C6: Start again confirmed
     C2 --> C4: Last pen answered
     C4 --> C2: Count again on a group row
