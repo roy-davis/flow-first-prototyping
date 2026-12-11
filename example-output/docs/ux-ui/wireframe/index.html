@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-I-E-I-Count — wireframe</title>
+<meta name="claude:search" content="Clickable greyscale wireframe of the E-I-E-I-Count app. Tap through its screens on a phone-sized frame while a side panel jumps to any state, fires system events and traces each transition. A low-fidelity, state-chart-driven prototype with no visual design.">
+<!--
+  Flow-first prototyping: wireframe runtime.
+  Built by scripts/build_wireframe.py, which replaces the SPEC placeholder below
+  with docs/ux-ui/wireframe/wireframe.spec.json. Do not edit the built file by hand:
+  change the spec (or the canonical artifacts) and rebuild.
+-->
+<style>
+  :root { --ink: #1a1a1a; --mid: #6b6b6b; --line: #c9c9c9; --fill: #ececec; --paper: #fff; --bg: #f4f4f4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { display: flex; gap: 28px; justify-content: center; align-items: flex-start; padding: 28px 16px; flex-wrap: wrap; }
+  .phone { width: 390px; height: 800px; max-width: 100%; border: 3px solid var(--ink); border-radius: 36px; background: var(--paper); position: relative; overflow: hidden; flex: none; }
+  #screen { position: absolute; inset: 0; overflow: auto; padding: 22px 20px 26px; display: flex; flex-direction: column; gap: 12px; }
+  .alias { position: absolute; top: 6px; right: 14px; font: 11px ui-monospace, monospace; color: var(--mid); z-index: 5; background: var(--paper); padding: 0 4px; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 30px; } h2 { font-size: 24px; } h3 { font-size: 19px; }
+  .small { font-size: 15px; color: var(--mid); }
+  .big { font-size: 96px; font-weight: 700; line-height: 1; text-align: center; }
+  .ph { background: var(--fill); border: 2px solid var(--line); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--mid); font-size: 14px; min-height: 110px; text-align: center; padding: 8px; }
+  .ph.sm { min-height: 56px; }
+  .card { border: 2px solid var(--ink); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; gap: 12px; align-items: center; }
+  .row > * { flex: 1; }
+  .list { display: flex; flex-direction: column; }
+  .list > .item { border-bottom: 1px solid var(--line); padding: 12px 0; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+  .list > .item.stack { align-items: flex-start; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; }
+  .top > .center { flex: 1; text-align: center; font-size: 14px; color: var(--mid); }
+  .spacer { flex: 1; }
+  .gap { border: 1.5px dashed var(--mid); color: var(--mid); padding: 0 6px; border-radius: 6px; font-style: italic; }
+  button { font: inherit; color: var(--ink); cursor: pointer; }
+  button:disabled { opacity: .35; cursor: not-allowed; }
+  .btn { border-radius: 14px; min-height: 60px; padding: 10px 16px; font-size: 18px; font-weight: 700; width: 100%; position: relative; }
+  .btn.hero { background: var(--ink); color: var(--paper); border: 3px solid var(--ink); min-height: 68px; font-size: 20px; }
+  .btn.secondary { background: var(--paper); border: 2px solid var(--ink); }
+  .btn.latent { background: var(--paper); border: 2px dashed var(--ink); }
+  .btn.demoted, .btn.link { background: none; border: none; text-decoration: underline; min-height: 44px; font-weight: 600; width: auto; align-self: center; padding: 6px 8px; }
+  .btn.compact { min-height: 48px; font-size: 15px; padding: 6px 10px; width: auto; }
+  .btn.round { border-radius: 50%; width: 120px; height: 120px; min-height: 120px; font-size: 48px; flex: none; margin: 0 auto; }
+  .input { border: 2px solid var(--line); background: var(--paper); border-radius: 12px; min-height: 56px; padding: 8px; font-size: 16px; }
+  .input.selected { border: 3px solid var(--ink); font-weight: 700; }
+  .tag { display: block; font: 10px ui-monospace, monospace; font-weight: 400; color: var(--mid); margin-top: 2px; text-decoration: none; }
+  .hero .tag { color: #bbb; }
+  .scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .35); z-index: 3; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 86%; overflow: auto; background: var(--paper); border-top: 3px solid var(--ink); border-radius: 24px 24px 0 0; padding: 22px 20px 26px; display: flex; flex-direction: column; gap: 12px; z-index: 4; }
+  .flash { outline: 3px dashed var(--ink); outline-offset: 2px; }
+  .panel { width: 360px; max-width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px; font-size: 14px; display: flex; flex-direction: column; gap: 14px; }
+  .panel h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--mid); }
+  .panel .ctl { display: flex; gap: 6px; flex-wrap: wrap; }
+  .panel button { border: 1px solid var(--ink); background: var(--paper); border-radius: 8px; padding: 5px 9px; font-size: 13px; }
+  .panel button.on { background: var(--ink); color: var(--paper); }
+  .jump { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+  .jump button { font: 12px ui-monospace, monospace; }
+  .log { font: 12px ui-monospace, monospace; max-height: 220px; overflow: auto; display: flex; flex-direction: column; gap: 3px; }
+  .muted { color: var(--mid); }
+  .note { font-size: 12px; color: var(--mid); }
+  @media (max-width: 500px) {
+    .wrap { padding: 0 0 24px; gap: 16px; }
+    .phone { width: 100%; height: 100svh; border: none; border-radius: 0; }
+    .panel { margin: 0 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" id="phone"><div class="alias" id="alias"></div><div id="screen"></div></div>
+  <div class="panel" id="panel"></div>
+</div>
+<script>
+(() => {
+  "use strict";
+  const SPEC = {"title":"E-I-E-I-Count","start":"PG01_A","data":{"date":"Thursday 11 December","time":"7:42pm","animals":[{"name":"Cows","one":"cow","n":6},{"name":"Pigs","one":"pig","n":4},{"name":"Ducks","one":"duck","n":12},{"name":"Sheep","one":"sheep","n":18},{"name":"Chickens","one":"chicken","n":8},{"name":"Horses","one":"horse","n":1}],"kinds":[{"name":"Cows","one":"cow"},{"name":"Pigs","one":"pig"},{"name":"Ducks","one":"duck"},{"name":"Sheep","one":"sheep"},{"name":"Chickens","one":"chicken"},{"name":"Horses","one":"horse"},{"name":"Goats","one":"goat"}],"answers":[null,null,null,null,null,null],"pen":0,"running":0,"kept":false,"recount":null,"status":"none","pausedView":null,"result":null,"backup":"waiting","pick":null,"howMany":1,"msg":null,"removeIdx":null},"helpers":{"word":"(x, n) => n === 1 ? x.one : x.name.toLowerCase()","total":"(list) => list.reduce((n, x) => n + x.n, 0)","cur":"(d) => d.animals[d.pen]","pensDone":"(d) => d.answers.filter((x) => x !== null).length","short":"(list, ans) => list.map((x, i) => ({ x, i, got: ans[i] })).filter((r) => r.got !== null && r.got < r.x.n)","extra":"(list, ans) => list.map((x, i) => ({ x, i, got: ans[i] })).filter((r) => r.got !== null && r.got > r.x.n)","missingWords":"(rows) => rows.map((r) => `${r.x.n - r.got} ${h.word(r.x, r.x.n - r.got)}`).join(' and ')","extraWords":"(rows) => rows.map((r) => `${r.got - r.x.n} more ${h.word(r.x, r.got - r.x.n)}`).join(' and ')","verdict":"(list, ans, past) => { const s = h.short(list, ans), e = h.extra(list, ans); if (!s.length && !e.length) return `All ${h.total(list)} animals are home ✓`; const parts = []; if (s.length) { const many = s.length > 1 || s[0].x.n - s[0].got > 1; parts.push(`! ${h.missingWords(s)} ${past ? (many ? 'were' : 'was') : (many ? 'are' : 'is')} missing`); } if (e.length) parts.push(`+ ${h.extraWords(e)} than usual`); return parts.join('. '); }","saveLabel":"(list, ans) => { const s = h.short(list, ans), e = h.extra(list, ans); const parts = []; if (s.length) parts.push(`${h.missingWords(s)} missing`); if (e.length) parts.push(e.map((r) => `${r.got - r.x.n} extra ${h.word(r.x, r.got - r.x.n)}`).join(' and ')); return parts.length ? `Save — ${parts.join(', ')}` : `Save tonight's count`; }","rowText":"(x, got) => got === x.n ? `${x.name} — ${got} of ${x.n}` : got < x.n ? `! ${x.name} — ${got} of ${x.n} — Missing` : `+ ${x.name} — ${got}, usually ${x.n} — More than usual`","ordered":"(d) => { const rows = d.animals.map((x, i) => ({ x, i, got: d.answers[i] })); return [...rows.filter((r) => r.got !== r.x.n), ...rows.filter((r) => r.got === r.x.n)]; }","summaryState":"(d) => d.animals.every((x, i) => d.answers[i] === x.n) ? 'PG03_A' : 'PG03_B'","homeState":"(d) => !d.animals.length ? 'PG01_D' : d.status === 'paused' ? 'PG01_B' : d.status === 'saved' ? 'PG01_C' : 'PG01_A'","startCount":"(d) => { d.answers = d.animals.map(() => null); d.pen = 0; d.running = 0; d.kept = false; d.recount = null; d.pausedView = null; d.status = 'counting'; }","nextPen":"(d, n) => { d.answers[d.pen] = n; d.pen += 1; d.running = 0; d.kept = false; }","finish":"(d, n) => { d.answers[d.pen] = n; d.running = 0; d.kept = false; d.recount = null; d.status = 'summary'; }","pause":"(d, view) => { d.pausedView = view; d.status = 'paused'; }","save":"(d) => { d.status = 'saved'; d.backup = 'waiting'; d.result = { animals: JSON.parse(JSON.stringify(d.animals)), answers: [...d.answers] }; }","listChanged":"(d, x) => { d.answers = d.animals.map(() => null); d.msg = x && x.n ? `${x.name}: now ${x.n} ✓` : `${x.name} taken off ✓ [copy gap: group removed]`; }","pausedCard":"(d) => { if (d.pausedView === 'Summary') return `[copy gap: paused on Summary] ${h.pensDone(d)} of ${d.animals.length} pens done.`; const x = h.cur(d); if (d.recount !== null) return `[copy gap: paused recount] You were counting the ${x.name.toLowerCase()} again.`; return `You were counting the ${x.name.toLowerCase()}. ${h.pensDone(d)} of ${d.animals.length} pens done.`; }","question":"(x) => x.n === 1 ? `Is the ${x.one} in? [copy gap: one animal]` : `Are all ${x.n} ${x.name.toLowerCase()} in?`","yesLabel":"(x) => x.n === 1 ? `Yes, it's here [copy gap: one animal]` : `Yes, all ${x.n} are here`","caption":"(d) => d.running === 0 ? 'None counted yet' : `of ${h.cur(d).n} ${h.cur(d).name.toLowerCase()}`","addLabel":"(d) => d.pick === null ? `Add ${d.howMany} [copy gap: nothing picked yet]` : `Add ${d.howMany} ${h.word(d.kinds[d.pick], d.howMany)}`","seedCounting":"(d) => { h.startCount(d); d.answers[0] = 6; d.answers[1] = 4; d.pen = 2; }","seedPaused":"(d) => { h.startCount(d); d.answers[0] = 6; d.answers[1] = 4; d.answers[2] = 12; d.pen = 3; d.running = 11; h.pause(d, 'PG02_B'); }","seedAnswered":"(d, ducks) => { d.answers = d.animals.map((x) => x.n); d.answers[2] = ducks; d.status = 'summary'; }","seedSaved":"(d) => { h.seedAnswered(d, 10); h.save(d); }"},"relaunch":"if (s.startsWith('PG02_')) h.pause(d, s === 'PG02_C' ? 'PG02_B' : s); else if ((s === 'PG03_A' || s === 'PG03_B') && d.status === 'summary') h.pause(d, 'Summary');","invariants":[{"name":"Count never goes below 0","expr":"d.running >= 0"},{"name":"Summary only shows a complete count","expr":"!s.startsWith('PG03_') || d.answers.every((x) => x !== null)"},{"name":"A recount stays on one pen","expr":"d.recount === null || d.pen === d.recount"},{"name":"Animal list can't change during a count","expr":"!s.startsWith('PG04_') || d.status === 'none' || d.status === 'saved'"},{"name":"One answer slot per animal group","expr":"d.answers.length === d.animals.length"}],"fragments":{"homeHeader":[{"t":"h2","text":"E-I-E-I-Count"},{"t":"small","text":"{{d.date}}"}],"countTop":[{"t":"top","left":{"t":"btn","label":"Back to the {{d.pen > 0 ? d.animals[d.pen - 1].name.toLowerCase() : ''}}","bucket":"secondary","style":"compact","on":["back"],"when":"d.recount === null && d.pen > 0"},"center":"{{d.recount === null ? `Pen ${d.pen + 1} of ${d.animals.length}` : `Counting the ${h.cur(d).name.toLowerCase()} again`}}","right":{"t":"btn","label":"Stop for now","bucket":"secondary","style":"compact","on":["stop"]}},{"t":"img","text":"{{h.cur(d).one}} picture"},{"t":"h1","text":"{{h.cur(d).name}}"}],"counter":[{"t":"big","text":"{{d.running}}"},{"t":"small","text":"{{h.caption(d)}}"}],"counterControls":[{"t":"spacer"},{"t":"row","children":[{"t":"btn","label":"−","bucket":"secondary","on":["minus"]},{"t":"btn","label":"+","bucket":"hero","style":"round","on":["plus"]}]},{"t":"btn","label":"Done counting","bucket":"secondary","on":["done-next","done-last"]}],"saved":[{"t":"h1","text":"Tonight's count"},{"t":"small","text":"{{h.verdict(d.animals, d.answers)}}"},{"t":"card","children":[{"t":"h2","text":"Tonight's count is saved"},{"t":"p","text":"{{d.backup === 'safe' ? 'Kept safe ✓' : 'Saved on your phone. A copy will be kept safe when you have signal.'}}"}]},{"t":"spacer"},{"t":"btn","label":"Done","bucket":"hero","on":["done"]}],"addSheet":[{"t":"h2","text":"Which animal?"},{"t":"p","text":"! Pick an animal first","when":"s === 'PG04_D'"},{"t":"tiles","item":"stack","each":"d.kinds","children":[{"t":"input","label":"{{it.name}}{{d.pick === i ? ' ✓' : ''}}","selected":"d.pick === i","set":"d.pick = i;","when":"s === 'PG04_C'"},{"t":"btn","label":"{{it.name}}","bucket":"latent","on":["pick"],"arg":"i","when":"s === 'PG04_D'"}]},{"t":"p","text":"How many more?"},{"t":"row","children":[{"t":"input","label":"−","set":"d.howMany = Math.max(1, d.howMany - 1);","disabled":"d.howMany <= 1"},{"t":"h1","text":"{{d.howMany}}"},{"t":"input","label":"+","set":"d.howMany += 1;"}]},{"t":"btn","label":"{{h.addLabel(d)}}","bucket":"hero","on":["add","add-none"]},{"t":"btn","label":"Not now","bucket":"demoted","on":["not-now","not-now-empty"]}]},"states":{"PG01_A":{"ui":[{"t":"frag","name":"homeHeader"},{"t":"h1","text":"Time to count the animals in."},{"t":"img","text":"farmyard gate at dusk"},{"t":"spacer"},{"t":"btn","label":"Start tonight's count","bucket":"hero","on":["start"]},{"t":"btn","label":"My animals","bucket":"demoted","on":["my-animals"]}],"label":"Ready to count","screen":"PG01"},"PG01_B":{"seed":"h.seedPaused(d);","ui":[{"t":"frag","name":"homeHeader"},{"t":"card","children":[{"t":"img","text":"{{d.pausedView === 'Summary' ? 'farmyard' : h.cur(d).one}} picture","size":"sm"},{"t":"h3","text":"{{h.pausedCard(d)}}"}]},{"t":"spacer"},{"t":"btn","label":"Carry on counting","bucket":"secondary","on":["carry-on-count","carry-on-summary"]},{"t":"btn","label":"Start again","bucket":"secondary","on":["start-again"]}],"label":"Count paused","screen":"PG01"},"PG01_C":{"seed":"h.seedSaved(d);","ui":[{"t":"frag","name":"homeHeader"},{"t":"card","children":[{"t":"h2","text":"{{h.verdict(d.result.animals, d.result.answers, true)}}"},{"t":"p","text":"Counted at {{d.time}}"},{"t":"small","text":"{{d.backup === 'safe' ? 'Kept safe ✓' : 'Saved on your phone. A copy will be kept safe when you have signal.'}}"}]},{"t":"spacer"},{"t":"btn","label":"Count again","bucket":"secondary","on":["count-again"]},{"t":"btn","label":"My animals","bucket":"demoted","on":["my-animals"]}],"label":"Counted tonight","screen":"PG01"},"PG01_D":{"seed":"d.animals = []; d.answers = [];","ui":[{"t":"frag","name":"homeHeader"},{"t":"img","text":"empty field"},{"t":"h1","text":"No animals yet"},{"t":"p","text":"Tell me which animals you have, and I'll help you count them in."},{"t":"spacer"},{"t":"btn","label":"Add my animals","bucket":"hero","on":["add-my-animals"]}],"label":"No animals yet","screen":"PG01"},"PG01_E":{"over":"PG01_B","seed":"h.seedPaused(d);","ui":[{"t":"h2","text":"Start the count again?"},{"t":"p","text":"The {{h.pensDone(d)}} pens you've done tonight will be cleared."},{"t":"btn","label":"Keep my count","bucket":"secondary","on":["keep-count"]},{"t":"btn","label":"Yes, start again","bucket":"secondary","on":["yes-start-again"]}],"label":"Start again check","screen":"PG01"},"PG02_A":{"seed":"h.seedCounting(d);","ui":[{"t":"frag","name":"countTop"},{"t":"h2","text":"{{h.question(h.cur(d))}}"},{"t":"spacer"},{"t":"btn","label":"{{h.yesLabel(h.cur(d))}}","bucket":"hero","on":["yes-next","yes-last"]},{"t":"btn","label":"No, let me count them","bucket":"secondary","on":["count"]}],"label":"Checking a pen","screen":"PG02"},"PG02_B":{"seed":"h.seedCounting(d); d.running = 10;","ui":[{"t":"frag","name":"countTop"},{"t":"frag","name":"counter"},{"t":"frag","name":"counterControls"}],"label":"Counting one by one","screen":"PG02"},"PG02_C":{"seed":"h.seedCounting(d); d.running = 13;","ui":[{"t":"frag","name":"countTop"},{"t":"frag","name":"counter"},{"t":"card","children":[{"t":"h3","text":"+ That's {{d.running}} {{h.cur(d).name.toLowerCase()}}."},{"t":"p","text":"You usually have {{h.cur(d).n}}. Is there a new one?"},{"t":"btn","label":"Yes, keep {{d.running}}","bucket":"latent","on":["keep"]},{"t":"btn","label":"Take one off","bucket":"latent","on":["take-off"]}]},{"t":"frag","name":"counterControls"}],"label":"More than usual","screen":"PG02"},"PG03_A":{"seed":"h.seedAnswered(d, 12);","ui":[{"t":"h1","text":"Tonight's count"},{"t":"card","children":[{"t":"h2","text":"{{h.verdict(d.animals, d.answers)}}"}]},{"t":"list","item":"row","each":"d.animals","children":[{"t":"p","text":"{{h.rowText(it, d.answers[i])}}"},{"t":"btn","label":"Count again","bucket":"secondary","style":"compact","on":["recount-row"],"arg":"i"}]},{"t":"spacer"},{"t":"btn","label":"Save tonight's count","bucket":"hero","on":["save"]}],"label":"All home","screen":"PG03"},"PG03_B":{"seed":"h.seedAnswered(d, 10);","ui":[{"t":"h1","text":"Tonight's count"},{"t":"card","children":[{"t":"h2","text":"{{h.verdict(d.animals, d.answers)}}"},{"t":"stack","each":"h.short(d.animals, d.answers).slice(0, 2)","children":[{"t":"btn","label":"Count the {{it.x.name.toLowerCase()}} again","bucket":"secondary","on":["recount-short"],"arg":"it.i"}]}]},{"t":"list","item":"stack","each":"h.ordered(d)","children":[{"t":"p","text":"{{h.rowText(it.x, it.got)}}"}]},{"t":"spacer"},{"t":"btn","label":"{{h.saveLabel(d.animals, d.answers)}}","bucket":"hero","on":["save-missing"]}],"label":"Some missing","screen":"PG03"},"PG03_C":{"seed":"h.seedAnswered(d, 10); h.save(d);","ui":[{"t":"frag","name":"saved"}],"label":"Saved, waiting for signal","screen":"PG03"},"PG03_D":{"seed":"h.seedAnswered(d, 10); h.save(d); d.backup = 'safe';","ui":[{"t":"frag","name":"saved"}],"label":"Saved and kept safe","screen":"PG03"},"PG04_A":{"ui":[{"t":"top","left":{"t":"btn","label":"Back","bucket":"demoted","on":["back-home"]}},{"t":"h1","text":"My animals"},{"t":"small","text":"{{h.total(d.animals)}} animals"},{"t":"card","when":"d.msg","children":[{"t":"p","text":"{{d.msg}}"}]},{"t":"list","item":"row","each":"d.animals","children":[{"t":"h3","text":"{{it.name}} — {{it.n}}"},{"t":"btn","label":"One fewer","bucket":"demoted","on":["fewer"],"arg":"i"}]},{"t":"spacer"},{"t":"btn","label":"Add animals","bucket":"hero","on":["add-open"]}],"label":"Animal list","screen":"PG04"},"PG04_B":{"seed":"d.animals = []; d.answers = [];","ui":[{"t":"top","left":{"t":"btn","label":"Back","bucket":"demoted","on":["back-home"]}},{"t":"img","text":"empty field"},{"t":"h1","text":"No animals yet"},{"t":"p","text":"Tell me which animals you have, and I'll help you count them in."},{"t":"spacer"},{"t":"btn","label":"Add your first animals","bucket":"hero","on":["add-first"]}],"label":"No animals yet","screen":"PG04"},"PG04_C":{"overExpr":"d.animals.length ? 'PG04_A' : 'PG04_B'","ui":[{"t":"frag","name":"addSheet"}],"label":"Adding animals","screen":"PG04"},"PG04_D":{"overExpr":"d.animals.length ? 'PG04_A' : 'PG04_B'","ui":[{"t":"frag","name":"addSheet"}],"label":"Pick an animal first","screen":"PG04"},"PG04_E":{"over":"PG04_A","seed":"d.removeIdx = 0;","ui":[{"t":"img","text":"{{d.animals[d.removeIdx].one}} picture","size":"sm"},{"t":"h2","text":"{{d.animals[d.removeIdx].n === 1 ? `Take the last ${d.animals[d.removeIdx].one} off your list?` : `Take 1 ${d.animals[d.removeIdx].one} off your list?`}}"},{"t":"p","text":"{{d.animals[d.removeIdx].n === 1 ? `${d.animals[d.removeIdx].name} won't be counted any more.` : `You'll have ${d.animals[d.removeIdx].n - 1} ${d.animals[d.removeIdx].name.toLowerCase()}.`}}"},{"t":"btn","label":"Keep them","bucket":"demoted","on":["keep-them"]},{"t":"btn","label":"Yes, 1 fewer {{d.animals[d.removeIdx].one}}","bucket":"demoted","on":["fewer-yes","fewer-last"]}],"label":"One fewer check","screen":"PG04"}},"transitions":[{"from":"*","chart":"app opened, no count tonight","trigger":"launch-ready","to":"PG01_A","guard":"d.animals.length > 0 && d.status !== 'paused' && d.status !== 'saved'","kind":"system","story":""},{"from":"*","chart":"SESSION_RESTORED with a paused count","trigger":"launch-paused","to":"PG01_B","guard":"d.animals.length > 0 && d.status === 'paused'","kind":"system","story":""},{"from":"*","chart":"app opened, count saved tonight","trigger":"launch-saved","to":"PG01_C","guard":"d.animals.length > 0 && d.status === 'saved'","kind":"system","story":""},{"from":"*","chart":"app opened, animal list empty","trigger":"launch-empty","to":"PG01_D","guard":"d.animals.length === 0","kind":"system","story":""},{"from":"PG01_A","chart":"tap Start tonight's count","trigger":"start","to":"PG02_A","effect":"h.startCount(d);","kind":"advance","story":"US01","viaButton":true},{"from":"PG01_A","chart":"tap My animals","trigger":"my-animals","to":"PG04_A","effect":"d.msg = null;","kind":"advance","story":"US06","viaButton":true},{"from":"PG01_B","chart":"tap Carry on counting, paused on Count","trigger":"carry-on-count","guard":"d.pausedView !== 'Summary'","toExpr":"d.pausedView","targets":["PG02_A","PG02_B"],"effect":"d.status = 'counting';","kind":"resume","story":"US05","viaButton":true},{"from":"PG01_B","chart":"tap Carry on counting, paused on Summary","trigger":"carry-on-summary","guard":"d.pausedView === 'Summary'","toExpr":"h.summaryState(d)","targets":["PG03_A","PG03_B"],"effect":"d.status = 'summary';","kind":"resume","story":"US05","viaButton":true},{"from":"PG01_B","chart":"tap Start again","trigger":"start-again","to":"PG01_E","kind":"reset","story":"US05","viaButton":true},{"from":"PG01_E","chart":"tap Yes, start again","trigger":"yes-start-again","to":"PG01_A","effect":"h.startCount(d); d.status = 'none';","kind":"reset","story":"US05","viaButton":true},{"from":"PG01_E","chart":"tap Keep my count","trigger":"keep-count","to":"PG01_B","kind":"cancel","story":"US05","viaButton":true},{"from":"PG01_C","chart":"tap Count again","trigger":"count-again","to":"PG02_A","effect":"h.startCount(d);","kind":"advance","story":"US01","viaButton":true},{"from":"PG01_C","chart":"tap My animals","trigger":"my-animals","to":"PG04_A","effect":"d.msg = null;","kind":"advance","story":"US06","viaButton":true},{"from":"PG01_C","chart":"CONNECTION_RESTORED, copy kept safe","trigger":"CONNECTION_RESTORED","to":"PG01_C","guard":"d.backup === 'waiting'","effect":"d.backup = 'safe';","kind":"system","story":""},{"from":"PG01_D","chart":"tap Add my animals","trigger":"add-my-animals","to":"PG04_B","effect":"d.msg = null;","kind":"advance","story":"US06","viaButton":true},{"from":"*","chart":"Count opened at a pen","trigger":"enter-count","to":"PG02_A","kind":"system","story":""},{"from":"*","chart":"Count resumed while counting one by one","trigger":"resume-counting","to":"PG02_B","kind":"system","story":""},{"from":"PG02_A","chart":"tap Yes all here, more pens, not recounting","trigger":"yes-next","to":"PG02_A","guard":"d.recount === null && d.pen < d.animals.length - 1","effect":"h.nextPen(d, h.cur(d).n);","kind":"advance","story":"US02","viaButton":true},{"from":"PG02_A","chart":"tap Yes all here, last pen or recounting","trigger":"yes-last","guard":"d.recount !== null || d.pen === d.animals.length - 1","effect":"h.finish(d, h.cur(d).n);","toExpr":"h.summaryState(d)","targets":["PG03_A","PG03_B"],"kind":"advance","story":"US02","viaButton":true},{"from":"PG02_A","chart":"tap No, let me count them","trigger":"count","to":"PG02_B","effect":"d.running = 0; d.kept = false;","kind":"advance","story":"US02","viaButton":true},{"from":"PG02_A","chart":"tap Back to previous pen, not recounting","trigger":"back","to":"PG02_A","guard":"d.recount === null && d.pen > 0","effect":"d.pen -= 1; d.answers[d.pen] = null;","kind":"advance","story":"US02","viaButton":true},{"from":"PG02_A","chart":"tap Stop for now","trigger":"stop","to":"PG01_B","effect":"h.pause(d, 'PG02_A');","kind":"pause","story":"US05","viaButton":true},{"from":"PG02_B","chart":"tap plus","trigger":"plus","to":"PG02_B","effect":"d.running += 1;","kind":"advance","story":"US02","viaButton":true},{"from":"PG02_B","chart":"tap minus","trigger":"minus","to":"PG02_B","guard":"d.running > 0","effect":"d.running -= 1;","kind":"advance","story":"US02","viaButton":true},{"from":"PG02_B","chart":"running number passes expected","trigger":"passes-expected","to":"PG02_C","auto":true,"guard":"d.running > h.cur(d).n && !d.kept","kind":"system","story":""},{"from":"PG02_C","chart":"tap Yes, keep the number","trigger":"keep","to":"PG02_B","effect":"d.kept = true;","kind":"recover","story":"US02","viaButton":true},{"from":"PG02_C","chart":"tap Take one off","trigger":"take-off","to":"PG02_B","effect":"d.running -= 1;","kind":"recover","story":"US02","viaButton":true},{"from":"PG02_B","chart":"tap Done counting, more pens, not recounting","trigger":"done-next","to":"PG02_A","guard":"d.recount === null && d.pen < d.animals.length - 1","effect":"h.nextPen(d, d.running);","kind":"advance","story":"US02","viaButton":true},{"from":"PG02_B","chart":"tap Done counting, last pen or recounting","trigger":"done-last","guard":"d.recount !== null || d.pen === d.animals.length - 1","effect":"h.finish(d, d.running);","toExpr":"h.summaryState(d)","targets":["PG03_A","PG03_B"],"kind":"advance","story":"US02","viaButton":true},{"from":"PG02_B","chart":"tap Stop for now","trigger":"stop","to":"PG01_B","effect":"h.pause(d, 'PG02_B');","kind":"pause","story":"US05","viaButton":true},{"from":"*","chart":"every group matches","trigger":"enter-all-home","to":"PG03_A","kind":"system","story":""},{"from":"*","chart":"a group is short or over","trigger":"enter-some-missing","to":"PG03_B","kind":"system","story":""},{"from":"PG03_A","chart":"tap Save tonight's count","trigger":"save","to":"PG03_C","effect":"h.save(d);","kind":"advance","story":"US04","viaButton":true},{"from":"PG03_B","chart":"tap Save with missing animals","trigger":"save-missing","to":"PG03_C","effect":"h.save(d);","kind":"advance","story":"US04","viaButton":true},{"from":"PG03_A","chart":"tap Count again on a group row","trigger":"recount-row","to":"PG02_A","effect":"d.recount = a; d.pen = a; d.running = 0; d.kept = false; d.status = 'counting';","kind":"advance","story":"US03","viaButton":true},{"from":"PG03_B","chart":"tap Count the ducks again","trigger":"recount-short","to":"PG02_A","effect":"d.recount = a; d.pen = a; d.running = 0; d.kept = false; d.status = 'counting';","kind":"advance","story":"US03","viaButton":true},{"from":"PG03_C","chart":"copy kept safe","trigger":"kept-safe","to":"PG03_D","after":3000,"effect":"d.backup = 'safe';","kind":"system","story":""},{"from":"PG03_C","chart":"tap Done","trigger":"done","to":"PG01_C","kind":"advance","story":"US04","viaButton":true},{"from":"PG03_D","chart":"tap Done","trigger":"done","to":"PG01_C","kind":"advance","story":"US04","viaButton":true},{"from":"*","chart":"opened, list has animals","trigger":"enter-list","to":"PG04_A","kind":"system","story":""},{"from":"*","chart":"opened, list empty","trigger":"enter-empty","to":"PG04_B","kind":"system","story":""},{"from":"PG04_A","chart":"tap Add animals","trigger":"add-open","to":"PG04_C","effect":"d.pick = null; d.howMany = 1; d.msg = null;","kind":"advance","story":"US06","viaButton":true},{"from":"PG04_B","chart":"tap Add your first animals","trigger":"add-first","to":"PG04_C","effect":"d.pick = null; d.howMany = 1; d.msg = null;","kind":"advance","story":"US06","viaButton":true},{"from":"PG04_C","chart":"tap Add 1 cow","trigger":"add","to":"PG04_A","guard":"d.pick !== null","effect":"const k = d.kinds[d.pick]; let x = d.animals.find((y) => y.name === k.name); if (x) x.n += d.howMany; else { x = { name: k.name, one: k.one, n: d.howMany }; d.animals.push(x); } h.listChanged(d, x);","kind":"advance","story":"US06","viaButton":true},{"from":"PG04_C","chart":"tap Add with no animal picked","trigger":"add-none","to":"PG04_D","guard":"d.pick === null","kind":"system","story":"","viaButton":true},{"from":"PG04_D","chart":"tap an animal picture","trigger":"pick","to":"PG04_C","effect":"d.pick = a;","kind":"recover","story":"US06","viaButton":true},{"from":"PG04_C","chart":"tap Not now, list has animals","trigger":"not-now","to":"PG04_A","guard":"d.animals.length > 0","kind":"cancel","story":"US06","viaButton":true},{"from":"PG04_C","chart":"tap Not now, list empty","trigger":"not-now-empty","to":"PG04_B","guard":"d.animals.length === 0","kind":"cancel","story":"US06","viaButton":true},{"from":"PG04_A","chart":"tap One fewer on a row","trigger":"fewer","to":"PG04_E","effect":"d.removeIdx = a; d.msg = null;","kind":"destroy","story":"US07","viaButton":true},{"from":"PG04_E","chart":"tap Yes, 1 fewer cow","trigger":"fewer-yes","to":"PG04_A","guard":"!(d.animals.length === 1 && d.animals[0].n === 1)","effect":"const x = d.animals[d.removeIdx]; x.n -= 1; if (!x.n) d.animals.splice(d.removeIdx, 1); h.listChanged(d, x);","kind":"destroy","story":"US07","viaButton":true},{"from":"PG04_E","chart":"tap Keep them","trigger":"keep-them","to":"PG04_A","kind":"cancel","story":"US07","viaButton":true},{"from":"PG04_E","chart":"tap Yes, last animal of last group","trigger":"fewer-last","to":"PG04_B","guard":"d.animals.length === 1 && d.animals[0].n === 1","effect":"d.animals = []; d.answers = [];","kind":"destroy","story":"US07","viaButton":true},{"from":"PG04_A","chart":"tap Back","trigger":"back-home","toExpr":"h.homeState(d)","targets":["PG01_A","PG01_C"],"kind":"advance","story":"US06","viaButton":true},{"from":"PG04_B","chart":"tap Back","trigger":"back-home","toExpr":"h.homeState(d)","targets":["PG01_D"],"kind":"advance","story":"US06","viaButton":true}],"screens":{"PG01":"Home","PG02":"Count","PG03":"Summary","PG04":"My Animals"}};
+  if (!SPEC) { document.body.textContent = "No wireframe spec. Build with scripts/build_wireframe.py."; return; }
+  document.title = `${SPEC.title} — wireframe`;
+
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const cache = new Map();
+  const H = {};
+  for (const [name, src] of Object.entries(SPEC.helpers || {})) {
+    H[name] = new Function("h", `"use strict"; return (${src});`)(H);
+  }
+  const compile = (kind, src) => {
+    const key = kind + src;
+    if (!cache.has(key)) {
+      const body = kind === "e" ? `return (${src});` : src;
+      cache.set(key, new Function("d", "h", "it", "i", "a", "s", `"use strict"; ${body}`));
+    }
+    return cache.get(key);
+  };
+  const ev = (src, c) => src === undefined || src === null ? undefined : compile("e", String(src))(c.d, H, c.it, c.i, c.a, c.s);
+  const exec = (src, c) => { if (src) compile("r", src)(c.d, H, c.it, c.i, c.a, c.s); };
+  const fill = (t, c) => String(t ?? "").replace(/\{\{(.+?)\}\}/g, (_, e) => { const v = ev(e, c); return v === undefined || v === null ? "" : v; });
+
+  let d, cur, log, hist, annotate = true, timers = [];
+  const outgoing = (s) => SPEC.transitions.filter((t) => t.from === s);
+  const passes = (t, a) => !t.guard || !!ev(t.guard, { d, a, s: cur });
+  const target = (t, a, s) => t.toExpr ? ev(t.toExpr, { d, a, s }) : t.to;
+
+  function step(t, a) {
+    const prev = cur;
+    exec(t.effect, { d, a, s: prev });
+    const next = target(t, a, prev);
+    if (!SPEC.states[next]) throw new Error(`${prev} —${t.trigger}→ lands on unknown state '${next}' (effects run before toExpr)`);
+    cur = next;
+    log.push({ from: prev, trigger: t.trigger, chart: t.chart || t.trigger, to: cur, kind: t.kind, story: t.story || "" });
+  }
+  function apply(t, a) {
+    hist.push({ cur, d: clone(d), n: log.length });
+    step(t, a);
+    settle();
+  }
+  function settle() {
+    for (let k = 0; k < 20; k++) {
+      const t = outgoing(cur).find((x) => x.auto && passes(x));
+      if (!t) break;
+      step(t);
+    }
+    render();
+  }
+  function fire(triggers, a, btn) {
+    for (const trig of triggers) {
+      const t = outgoing(cur).find((x) => x.trigger === trig && passes(x, a));
+      if (t) return apply(t, a);
+    }
+    btn.classList.add("flash"); setTimeout(() => btn.classList.remove("flash"), 400);
+  }
+  function restart() {
+    const startScreen = SPEC.states[SPEC.start].screen;
+    const saved = { cur, d: clone(d), n: log.length };
+    exec(SPEC.relaunch, { d, s: cur });
+    const t = SPEC.transitions.find((x) => x.from === "*" && SPEC.states[x.to] && SPEC.states[x.to].screen === startScreen && passes(x));
+    if (!t) { d = saved.d; return; }
+    hist.push(saved);
+    log.push({ jump: "app relaunched" });
+    step(t);
+    settle();
+  }
+  function reset() { d = clone(SPEC.data); cur = SPEC.start; log = []; hist = []; render(); }
+  function undo() { const h = hist.pop(); if (!h) return; cur = h.cur; d = h.d; log.length = h.n; render(); }
+  function jump(id) {
+    hist.push({ cur, d: clone(d), n: log.length });
+    d = clone(SPEC.data);
+    exec(SPEC.states[id].seed, { d, s: id });
+    log.push({ jump: id });
+    cur = id;
+    render();
+  }
+
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) setText(n, text); return n; };
+  function setText(n, text) {
+    const parts = String(text).split(/(\[copy gap[^\]]*\])/);
+    for (const p of parts) {
+      if (!p) continue;
+      if (p.startsWith("[copy gap")) n.appendChild(el("span", "gap", undefined)).textContent = p;
+      else n.appendChild(document.createTextNode(p));
+    }
+  }
+
+  function nodes(list, c, parent) { for (const e of list || []) { const n = node(e, c); if (n) parent.appendChild(n); } }
+  function node(e, c) {
+    if (e.each !== undefined) {
+      const box = el("div", e.t === "tiles" ? "grid" : e.t === "list" ? "list" : "stack");
+      (ev(e.each, c) || []).forEach((it, i) => {
+        const inner = { ...e, each: undefined, t: e.t === "tiles" || e.t === "list" ? (e.item || "stack") : e.t };
+        const n = node(inner, { ...c, it, i });
+        if (n) { if (e.t === "list") n.classList.add("item"); box.appendChild(n); }
+      });
+      return box;
+    }
+    if (e.when !== undefined && !ev(e.when, c)) return null;
+    switch (e.t) {
+      case "h1": case "h2": case "h3": case "p": return el(e.t, "", fill(e.text, c));
+      case "small": return el("p", "small", fill(e.text, c));
+      case "big": return el("div", "big", fill(e.text, c));
+      case "img": return el("div", "ph" + (e.size === "sm" ? " sm" : ""), `[ ${fill(e.text, c)} ]`);
+      case "spacer": return el("div", "spacer");
+      case "card": case "stack": case "row": { const n = el("div", e.t); nodes(e.children, c, n); return n; }
+      case "top": {
+        const n = el("div", "top");
+        const l = el("div"); if (e.left) { const x = node(e.left, c); if (x) l.appendChild(x); }
+        const m = el("div", "center", fill(e.center || "", c));
+        const r = el("div"); if (e.right) { const x = node(e.right, c); if (x) r.appendChild(x); }
+        n.append(l, m, r); return n;
+      }
+      case "frag": { const n = el("div", "stack"); nodes(SPEC.fragments[e.name], c, n); return n.childNodes.length ? n : null; }
+      case "input": {
+        const n = el("button", "input" + (e.selected && ev(e.selected, c) ? " selected" : ""), fill(e.label, c));
+        n.disabled = !!c.inert || !!(e.disabled && ev(e.disabled, c));
+        n.onclick = () => { hist.push({ cur, d: clone(d), n: log.length }); exec(e.set, { ...c, d }); render(); };
+        return n;
+      }
+      case "btn": {
+        const n = el("button", `btn ${e.bucket || "secondary"} ${e.style || ""}`, fill(e.label, c));
+        const a = e.arg !== undefined ? ev(e.arg, c) : undefined;
+        const live = !c.inert && !e.inert && (e.on || []).some((trig) => outgoing(cur).some((t) => t.trigger === trig && passes(t, a)));
+        n.disabled = !live || !!(e.disabled && ev(e.disabled, c));
+        n.onclick = () => fire(e.on || [], a, n);
+        if (annotate) {
+          const mine = outgoing(cur).filter((x) => (e.on || []).includes(x.trigger));
+          const t = mine.find((x) => passes(x, a)) || mine[0];
+          const meta = e.inert ? `${e.bucket} · not available here` : t ? `${e.bucket} · ${t.kind}${t.story ? " · " + t.story : ""}` : e.bucket;
+          n.appendChild(el("span", "tag", meta));
+        }
+        return n;
+      }
+      default: return el("p", "gap", `[unknown element ${e.t}]`);
+    }
+  }
+
+  function violations() {
+    return (SPEC.invariants || []).filter((v) => { try { return !ev(v.expr, { d, s: cur }); } catch (err) { return true; } }).map((v) => v.name);
+  }
+  globalThis.__wireframe = { state: () => cur, data: () => d, log: () => log, violations, outgoing, passes };
+
+  function render() {
+    timers.forEach(clearTimeout); timers = [];
+    const phone = document.getElementById("phone");
+    phone.querySelectorAll(".scrim, .sheet").forEach((n) => n.remove());
+    const screen = document.getElementById("screen");
+    screen.innerHTML = "";
+    const st = SPEC.states[cur];
+    const c = { d, s: cur };
+    const over = st.overExpr ? ev(st.overExpr, c) : st.over;
+    if (over) {
+      nodes(SPEC.states[over].ui, { ...c, inert: true }, screen);
+      const sheet = el("div", "sheet");
+      nodes(st.ui, c, sheet);
+      phone.append(el("div", "scrim"), sheet);
+    } else {
+      nodes(st.ui, c, screen);
+    }
+    document.getElementById("alias").textContent = annotate ? `${cur} · ${st.label}` : "";
+    const here = cur;
+    for (const t of outgoing(cur)) {
+      if (t.after && passes(t)) timers.push(setTimeout(() => { if (cur === here && passes(t)) apply(t); }, t.after));
+    }
+    panel();
+  }
+
+  function panel() {
+    const p = document.getElementById("panel");
+    p.innerHTML = "";
+    const st = SPEC.states[cur];
+    const head = el("div");
+    head.appendChild(el("h4", "", "Now"));
+    head.appendChild(el("div", "", `${cur} — ${st.label}`));
+    head.appendChild(el("div", "muted", `${SPEC.screens[st.screen]} (${st.screen})`));
+    p.appendChild(head);
+    const bad = violations();
+    if (bad.length) {
+      const vb = el("div", "card");
+      vb.appendChild(el("h4", "", "Invariant broken"));
+      for (const v of bad) vb.appendChild(el("div", "", `✗ ${v}`));
+      p.appendChild(vb);
+    }
+
+    const ctl = el("div", "ctl");
+    const b = (label, fn, on) => { const x = el("button", on ? "on" : "", label); x.onclick = fn; ctl.appendChild(x); };
+    b("Undo", undo); b("Reset", reset); b("Restart app", restart);
+    b(annotate ? "Annotations on" : "Annotations off", () => { annotate = !annotate; render(); }, annotate);
+    p.appendChild(ctl);
+
+    const sys = outgoing(cur).filter((t) => t.kind === "system" && !t.auto && !t.after && !t.viaButton);
+    const timed = outgoing(cur).filter((t) => t.after && passes(t));
+    if (sys.length || timed.length) {
+      const box = el("div"); box.appendChild(el("h4", "", "System events"));
+      const row = el("div", "ctl");
+      for (const t of sys) { const x = el("button", "", `⚡ ${t.chart || t.trigger}`); x.disabled = !passes(t); x.onclick = () => apply(t); row.appendChild(x); }
+      box.appendChild(row);
+      for (const t of timed) box.appendChild(el("div", "note", `“${t.chart || t.trigger}” happens by itself after ${t.after / 1000}s`));
+      p.appendChild(box);
+    }
+
+    const jb = el("div"); jb.appendChild(el("h4", "", "Jump to state"));
+    for (const [sid, name] of Object.entries(SPEC.screens)) {
+      jb.appendChild(el("div", "muted", `${sid} ${name}`));
+      const row = el("div", "jump");
+      for (const [id, s] of Object.entries(SPEC.states)) {
+        if (s.screen !== sid) continue;
+        const x = el("button", id === cur ? "on" : "", id.split("_")[1]); x.title = s.label; x.onclick = () => jump(id); row.appendChild(x);
+      }
+      jb.appendChild(row);
+    }
+    p.appendChild(jb);
+
+    if (!log.length) return;
+    const lb = el("div"); lb.appendChild(el("h4", "", "Trace"));
+    const lg = el("div", "log");
+    for (const x of [...log].reverse().slice(0, 40)) {
+      lg.appendChild(el("div", "", x.jump ? `↷ ${x.jump.startsWith("PG") ? "jumped to " : ""}${x.jump}` : `${x.from} —${x.chart}→ ${x.to}  ${x.kind}${x.story ? " " + x.story : ""}`));
+    }
+    lb.appendChild(lg); p.appendChild(lb);
+  }
+
+  reset();
+  const follow = () => {
+    const deep = decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/-/g, "_");
+    if (SPEC.states[deep] && deep !== cur) { jump(deep); hist = []; log = []; render(); }
+  };
+  follow();
+  if (globalThis.addEventListener) addEventListener("hashchange", follow);
+})();
+</script>
+</body>
+</html>

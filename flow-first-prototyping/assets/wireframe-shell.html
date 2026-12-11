@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe</title>
+<!--__WIREFRAME_META__-->
+<!--
+  Flow-first prototyping: wireframe runtime.
+  Built by scripts/build_wireframe.py, which replaces the SPEC placeholder below
+  with docs/ux-ui/wireframe/wireframe.spec.json. Do not edit the built file by hand:
+  change the spec (or the canonical artifacts) and rebuild.
+-->
+<style>
+  :root { --ink: #1a1a1a; --mid: #6b6b6b; --line: #c9c9c9; --fill: #ececec; --paper: #fff; --bg: #f4f4f4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { display: flex; gap: 28px; justify-content: center; align-items: flex-start; padding: 28px 16px; flex-wrap: wrap; }
+  .phone { width: 390px; height: 800px; max-width: 100%; border: 3px solid var(--ink); border-radius: 36px; background: var(--paper); position: relative; overflow: hidden; flex: none; }
+  #screen { position: absolute; inset: 0; overflow: auto; padding: 22px 20px 26px; display: flex; flex-direction: column; gap: 12px; }
+  .alias { position: absolute; top: 6px; right: 14px; font: 11px ui-monospace, monospace; color: var(--mid); z-index: 5; background: var(--paper); padding: 0 4px; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 30px; } h2 { font-size: 24px; } h3 { font-size: 19px; }
+  .small { font-size: 15px; color: var(--mid); }
+  .big { font-size: 96px; font-weight: 700; line-height: 1; text-align: center; }
+  .ph { background: var(--fill); border: 2px solid var(--line); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--mid); font-size: 14px; min-height: 110px; text-align: center; padding: 8px; }
+  .ph.sm { min-height: 56px; }
+  .card { border: 2px solid var(--ink); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; gap: 12px; align-items: center; }
+  .row > * { flex: 1; }
+  .list { display: flex; flex-direction: column; }
+  .list > .item { border-bottom: 1px solid var(--line); padding: 12px 0; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+  .list > .item.stack { align-items: flex-start; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; }
+  .top > .center { flex: 1; text-align: center; font-size: 14px; color: var(--mid); }
+  .spacer { flex: 1; }
+  .gap { border: 1.5px dashed var(--mid); color: var(--mid); padding: 0 6px; border-radius: 6px; font-style: italic; }
+  button { font: inherit; color: var(--ink); cursor: pointer; }
+  button:disabled { opacity: .35; cursor: not-allowed; }
+  .btn { border-radius: 14px; min-height: 60px; padding: 10px 16px; font-size: 18px; font-weight: 700; width: 100%; position: relative; }
+  .btn.hero { background: var(--ink); color: var(--paper); border: 3px solid var(--ink); min-height: 68px; font-size: 20px; }
+  .btn.secondary { background: var(--paper); border: 2px solid var(--ink); }
+  .btn.latent { background: var(--paper); border: 2px dashed var(--ink); }
+  .btn.demoted, .btn.link { background: none; border: none; text-decoration: underline; min-height: 44px; font-weight: 600; width: auto; align-self: center; padding: 6px 8px; }
+  .btn.compact { min-height: 48px; font-size: 15px; padding: 6px 10px; width: auto; }
+  .btn.round { border-radius: 50%; width: 120px; height: 120px; min-height: 120px; font-size: 48px; flex: none; margin: 0 auto; }
+  .input { border: 2px solid var(--line); background: var(--paper); border-radius: 12px; min-height: 56px; padding: 8px; font-size: 16px; }
+  .input.selected { border: 3px solid var(--ink); font-weight: 700; }
+  .tag { display: block; font: 10px ui-monospace, monospace; font-weight: 400; color: var(--mid); margin-top: 2px; text-decoration: none; }
+  .hero .tag { color: #bbb; }
+  .scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .35); z-index: 3; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 86%; overflow: auto; background: var(--paper); border-top: 3px solid var(--ink); border-radius: 24px 24px 0 0; padding: 22px 20px 26px; display: flex; flex-direction: column; gap: 12px; z-index: 4; }
+  .flash { outline: 3px dashed var(--ink); outline-offset: 2px; }
+  .panel { width: 360px; max-width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px; font-size: 14px; display: flex; flex-direction: column; gap: 14px; }
+  .panel h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--mid); }
+  .panel .ctl { display: flex; gap: 6px; flex-wrap: wrap; }
+  .panel button { border: 1px solid var(--ink); background: var(--paper); border-radius: 8px; padding: 5px 9px; font-size: 13px; }
+  .panel button.on { background: var(--ink); color: var(--paper); }
+  .jump { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+  .jump button { font: 12px ui-monospace, monospace; }
+  .log { font: 12px ui-monospace, monospace; max-height: 220px; overflow: auto; display: flex; flex-direction: column; gap: 3px; }
+  .muted { color: var(--mid); }
+  .note { font-size: 12px; color: var(--mid); }
+  @media (max-width: 500px) {
+    .wrap { padding: 0 0 24px; gap: 16px; }
+    .phone { width: 100%; height: 100svh; border: none; border-radius: 0; }
+    .panel { margin: 0 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" id="phone"><div class="alias" id="alias"></div><div id="screen"></div></div>
+  <div class="panel" id="panel"></div>
+</div>
+<script>
+(() => {
+  "use strict";
+  const SPEC = /*__WIREFRAME_SPEC__*/null;
+  if (!SPEC) { document.body.textContent = "No wireframe spec. Build with scripts/build_wireframe.py."; return; }
+  document.title = `${SPEC.title} — wireframe`;
+
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const cache = new Map();
+  const H = {};
+  for (const [name, src] of Object.entries(SPEC.helpers || {})) {
+    H[name] = new Function("h", `"use strict"; return (${src});`)(H);
+  }
+  const compile = (kind, src) => {
+    const key = kind + src;
+    if (!cache.has(key)) {
+      const body = kind === "e" ? `return (${src});` : src;
+      cache.set(key, new Function("d", "h", "it", "i", "a", "s", `"use strict"; ${body}`));
+    }
+    return cache.get(key);
+  };
+  const ev = (src, c) => src === undefined || src === null ? undefined : compile("e", String(src))(c.d, H, c.it, c.i, c.a, c.s);
+  const exec = (src, c) => { if (src) compile("r", src)(c.d, H, c.it, c.i, c.a, c.s); };
+  const fill = (t, c) => String(t ?? "").replace(/\{\{(.+?)\}\}/g, (_, e) => { const v = ev(e, c); return v === undefined || v === null ? "" : v; });
+
+  let d, cur, log, hist, annotate = true, timers = [];
+  const outgoing = (s) => SPEC.transitions.filter((t) => t.from === s);
+  const passes = (t, a) => !t.guard || !!ev(t.guard, { d, a, s: cur });
+  const target = (t, a, s) => t.toExpr ? ev(t.toExpr, { d, a, s }) : t.to;
+
+  function step(t, a) {
+    const prev = cur;
+    exec(t.effect, { d, a, s: prev });
+    const next = target(t, a, prev);
+    if (!SPEC.states[next]) throw new Error(`${prev} —${t.trigger}→ lands on unknown state '${next}' (effects run before toExpr)`);
+    cur = next;
+    log.push({ from: prev, trigger: t.trigger, chart: t.chart || t.trigger, to: cur, kind: t.kind, story: t.story || "" });
+  }
+  function apply(t, a) {
+    hist.push({ cur, d: clone(d), n: log.length });
+    step(t, a);
+    settle();
+  }
+  function settle() {
+    for (let k = 0; k < 20; k++) {
+      const t = outgoing(cur).find((x) => x.auto && passes(x));
+      if (!t) break;
+      step(t);
+    }
+    render();
+  }
+  function fire(triggers, a, btn) {
+    for (const trig of triggers) {
+      const t = outgoing(cur).find((x) => x.trigger === trig && passes(x, a));
+      if (t) return apply(t, a);
+    }
+    btn.classList.add("flash"); setTimeout(() => btn.classList.remove("flash"), 400);
+  }
+  function restart() {
+    const startScreen = SPEC.states[SPEC.start].screen;
+    const saved = { cur, d: clone(d), n: log.length };
+    exec(SPEC.relaunch, { d, s: cur });
+    const t = SPEC.transitions.find((x) => x.from === "*" && SPEC.states[x.to] && SPEC.states[x.to].screen === startScreen && passes(x));
+    if (!t) { d = saved.d; return; }
+    hist.push(saved);
+    log.push({ jump: "app relaunched" });
+    step(t);
+    settle();
+  }
+  function reset() { d = clone(SPEC.data); cur = SPEC.start; log = []; hist = []; render(); }
+  function undo() { const h = hist.pop(); if (!h) return; cur = h.cur; d = h.d; log.length = h.n; render(); }
+  function jump(id) {
+    hist.push({ cur, d: clone(d), n: log.length });
+    d = clone(SPEC.data);
+    exec(SPEC.states[id].seed, { d, s: id });
+    log.push({ jump: id });
+    cur = id;
+    render();
+  }
+
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) setText(n, text); return n; };
+  function setText(n, text) {
+    const parts = String(text).split(/(\[copy gap[^\]]*\])/);
+    for (const p of parts) {
+      if (!p) continue;
+      if (p.startsWith("[copy gap")) n.appendChild(el("span", "gap", undefined)).textContent = p;
+      else n.appendChild(document.createTextNode(p));
+    }
+  }
+
+  function nodes(list, c, parent) { for (const e of list || []) { const n = node(e, c); if (n) parent.appendChild(n); } }
+  function node(e, c) {
+    if (e.each !== undefined) {
+      const box = el("div", e.t === "tiles" ? "grid" : e.t === "list" ? "list" : "stack");
+      (ev(e.each, c) || []).forEach((it, i) => {
+        const inner = { ...e, each: undefined, t: e.t === "tiles" || e.t === "list" ? (e.item || "stack") : e.t };
+        const n = node(inner, { ...c, it, i });
+        if (n) { if (e.t === "list") n.classList.add("item"); box.appendChild(n); }
+      });
+      return box;
+    }
+    if (e.when !== undefined && !ev(e.when, c)) return null;
+    switch (e.t) {
+      case "h1": case "h2": case "h3": case "p": return el(e.t, "", fill(e.text, c));
+      case "small": return el("p", "small", fill(e.text, c));
+      case "big": return el("div", "big", fill(e.text, c));
+      case "img": return el("div", "ph" + (e.size === "sm" ? " sm" : ""), `[ ${fill(e.text, c)} ]`);
+      case "spacer": return el("div", "spacer");
+      case "card": case "stack": case "row": { const n = el("div", e.t); nodes(e.children, c, n); return n; }
+      case "top": {
+        const n = el("div", "top");
+        const l = el("div"); if (e.left) { const x = node(e.left, c); if (x) l.appendChild(x); }
+        const m = el("div", "center", fill(e.center || "", c));
+        const r = el("div"); if (e.right) { const x = node(e.right, c); if (x) r.appendChild(x); }
+        n.append(l, m, r); return n;
+      }
+      case "frag": { const n = el("div", "stack"); nodes(SPEC.fragments[e.name], c, n); return n.childNodes.length ? n : null; }
+      case "input": {
+        const n = el("button", "input" + (e.selected && ev(e.selected, c) ? " selected" : ""), fill(e.label, c));
+        n.disabled = !!c.inert || !!(e.disabled && ev(e.disabled, c));
+        n.onclick = () => { hist.push({ cur, d: clone(d), n: log.length }); exec(e.set, { ...c, d }); render(); };
+        return n;
+      }
+      case "btn": {
+        const n = el("button", `btn ${e.bucket || "secondary"} ${e.style || ""}`, fill(e.label, c));
+        const a = e.arg !== undefined ? ev(e.arg, c) : undefined;
+        const live = !c.inert && !e.inert && (e.on || []).some((trig) => outgoing(cur).some((t) => t.trigger === trig && passes(t, a)));
+        n.disabled = !live || !!(e.disabled && ev(e.disabled, c));
+        n.onclick = () => fire(e.on || [], a, n);
+        if (annotate) {
+          const mine = outgoing(cur).filter((x) => (e.on || []).includes(x.trigger));
+          const t = mine.find((x) => passes(x, a)) || mine[0];
+          const meta = e.inert ? `${e.bucket} · not available here` : t ? `${e.bucket} · ${t.kind}${t.story ? " · " + t.story : ""}` : e.bucket;
+          n.appendChild(el("span", "tag", meta));
+        }
+        return n;
+      }
+      default: return el("p", "gap", `[unknown element ${e.t}]`);
+    }
+  }
+
+  function violations() {
+    return (SPEC.invariants || []).filter((v) => { try { return !ev(v.expr, { d, s: cur }); } catch (err) { return true; } }).map((v) => v.name);
+  }
+  globalThis.__wireframe = { state: () => cur, data: () => d, log: () => log, violations, outgoing, passes };
+
+  function render() {
+    timers.forEach(clearTimeout); timers = [];
+    const phone = document.getElementById("phone");
+    phone.querySelectorAll(".scrim, .sheet").forEach((n) => n.remove());
+    const screen = document.getElementById("screen");
+    screen.innerHTML = "";
+    const st = SPEC.states[cur];
+    const c = { d, s: cur };
+    const over = st.overExpr ? ev(st.overExpr, c) : st.over;
+    if (over) {
+      nodes(SPEC.states[over].ui, { ...c, inert: true }, screen);
+      const sheet = el("div", "sheet");
+      nodes(st.ui, c, sheet);
+      phone.append(el("div", "scrim"), sheet);
+    } else {
+      nodes(st.ui, c, screen);
+    }
+    document.getElementById("alias").textContent = annotate ? `${cur} · ${st.label}` : "";
+    const here = cur;
+    for (const t of outgoing(cur)) {
+      if (t.after && passes(t)) timers.push(setTimeout(() => { if (cur === here && passes(t)) apply(t); }, t.after));
+    }
+    panel();
+  }
+
+  function panel() {
+    const p = document.getElementById("panel");
+    p.innerHTML = "";
+    const st = SPEC.states[cur];
+    const head = el("div");
+    head.appendChild(el("h4", "", "Now"));
+    head.appendChild(el("div", "", `${cur} — ${st.label}`));
+    head.appendChild(el("div", "muted", `${SPEC.screens[st.screen]} (${st.screen})`));
+    p.appendChild(head);
+    const bad = violations();
+    if (bad.length) {
+      const vb = el("div", "card");
+      vb.appendChild(el("h4", "", "Invariant broken"));
+      for (const v of bad) vb.appendChild(el("div", "", `✗ ${v}`));
+      p.appendChild(vb);
+    }
+
+    const ctl = el("div", "ctl");
+    const b = (label, fn, on) => { const x = el("button", on ? "on" : "", label); x.onclick = fn; ctl.appendChild(x); };
+    b("Undo", undo); b("Reset", reset); b("Restart app", restart);
+    b(annotate ? "Annotations on" : "Annotations off", () => { annotate = !annotate; render(); }, annotate);
+    p.appendChild(ctl);
+
+    const sys = outgoing(cur).filter((t) => t.kind === "system" && !t.auto && !t.after && !t.viaButton);
+    const timed = outgoing(cur).filter((t) => t.after && passes(t));
+    if (sys.length || timed.length) {
+      const box = el("div"); box.appendChild(el("h4", "", "System events"));
+      const row = el("div", "ctl");
+      for (const t of sys) { const x = el("button", "", `⚡ ${t.chart || t.trigger}`); x.disabled = !passes(t); x.onclick = () => apply(t); row.appendChild(x); }
+      box.appendChild(row);
+      for (const t of timed) box.appendChild(el("div", "note", `“${t.chart || t.trigger}” happens by itself after ${t.after / 1000}s`));
+      p.appendChild(box);
+    }
+
+    const jb = el("div"); jb.appendChild(el("h4", "", "Jump to state"));
+    for (const [sid, name] of Object.entries(SPEC.screens)) {
+      jb.appendChild(el("div", "muted", `${sid} ${name}`));
+      const row = el("div", "jump");
+      for (const [id, s] of Object.entries(SPEC.states)) {
+        if (s.screen !== sid) continue;
+        const x = el("button", id === cur ? "on" : "", id.split("_")[1]); x.title = s.label; x.onclick = () => jump(id); row.appendChild(x);
+      }
+      jb.appendChild(row);
+    }
+    p.appendChild(jb);
+
+    if (!log.length) return;
+    const lb = el("div"); lb.appendChild(el("h4", "", "Trace"));
+    const lg = el("div", "log");
+    for (const x of [...log].reverse().slice(0, 40)) {
+      lg.appendChild(el("div", "", x.jump ? `↷ ${x.jump.startsWith("PG") ? "jumped to " : ""}${x.jump}` : `${x.from} —${x.chart}→ ${x.to}  ${x.kind}${x.story ? " " + x.story : ""}`));
+    }
+    lb.appendChild(lg); p.appendChild(lb);
+  }
+
+  reset();
+  const follow = () => {
+    const deep = decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/-/g, "_");
+    if (SPEC.states[deep] && deep !== cur) { jump(deep); hist = []; log = []; render(); }
+  };
+  follow();
+  if (globalThis.addEventListener) addEventListener("hashchange", follow);
+})();
+</script>
+</body>
+</html>

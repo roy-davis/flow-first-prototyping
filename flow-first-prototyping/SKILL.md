@@ -268,6 +268,7 @@ Non-human actors use clear operational names, such as `Sync Worker`, `Provider A
 | `proto.screens` | `docs/ux-ui/screens/*.md`, `page-state-design-links.csv` | `references/templates/screens-ui.md` |
 | `proto.statecharts` | `docs/ux-ui/statecharts/index.md`, `application.md`, `pages/*.md` | `references/templates/screens-ui.md` |
 | `proto.project` | `docs/ux-ui/screen-projections/index.md`, one projection per in-scope screen | `references/state-first-ui.md`, `references/templates/screens-ui.md` |
+| `proto.wireframe` | `docs/ux-ui/wireframe/wireframe.spec.json`, built `wireframe/index.html` | `references/templates/screens-ui.md`; builds with `scripts/build_wireframe.py` |
 | `proto.prepare` | `docs/ux-ui/prepare-brief.md` | `references/templates/screens-ui.md` |
 | `proto.ui` | `docs/ux-ui/ui-agent/*` | `references/templates/screens-ui.md` |
 | `proto.continuity` | `docs/ux-ui/flow-continuity-review.md` | `references/templates/screens-ui.md` |
@@ -287,7 +288,7 @@ When loading a reference file, use the heading for the invoked command, for exam
 ## Recommended Flows
 
 Prototype path (explore mode by default):
-`proto.brief -> proto.actors -> proto.journeys -> proto.stories -> [proto.explore] -> proto.outline -> proto.flows -> proto.states -> proto.design -> proto.map -> proto.statecharts -> proto.project -> proto.screens -> proto.reduce -> proto.prepare -> proto.ui -> proto.continuity`
+`proto.brief -> proto.actors -> proto.journeys -> proto.stories -> [proto.explore] -> proto.outline -> proto.flows -> proto.states -> proto.design -> proto.map -> proto.statecharts -> proto.project -> proto.screens -> [proto.wireframe] -> proto.reduce -> proto.prepare -> proto.ui -> proto.continuity`
 
 `proto.explore` is optional but recommended whenever the product shape is not already fixed — it is the only divergence step in the chain; everything after it converges.
 
@@ -302,6 +303,7 @@ Optional additions:
 - `proto.project` must run after `proto.statecharts` and before `proto.screens`; rerun it whenever journeys, charts, actor context, interruption assumptions, or transition priorities change.
 - If `proto.screens` discovers missing behavior, repair the canonical flow, state model, inventory, or sitemap and rerun `proto.statecharts` plus `proto.project` instead of silently adding the behavior in a screen spec.
 - `proto.continuity` can be rerun after `proto.ui`, after a UI generation pass, or after `proto.change` to catch broken transitions before broader readiness review.
+- `proto.wireframe` is the cheapest way to click through the behaviour before any visual design: a greyscale prototype that runs the page charts, with hierarchy taken only from projection buckets. Its build fails if the wireframe invents or misses chart behaviour. Rerun it after any change to charts or projections.
 - `proto.reduce` can be rerun any time the artifact set feels bloated or a screen is trying to do too much; it runs the subtraction gauntlet first and proposes splits only for what survives.
 
 ## Standard Step Pattern

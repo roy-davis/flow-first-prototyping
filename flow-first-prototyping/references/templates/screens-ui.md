@@ -1332,6 +1332,69 @@ Ready / Needs fixes / Blocked
 
 ---
 
+### proto.wireframe
+
+**Output:** `./docs/ux-ui/wireframe/wireframe.spec.json` and the built `./docs/ux-ui/wireframe/index.html`
+**Reads:** `docs/ux-ui/statecharts/pages/`, `docs/ux-ui/screen-projections/`, `docs/ux-ui/screens/[screen-name].md` (States, Actions, Content)
+**Also reads if present:** `docs/ux-ui/prepare-brief.md` (Mock data, States to show), `docs/ux-ui/ui-agent/` (view slices and CONTENT), `docs/ux-ui/verification/` (properties to carry over as invariants)
+**Builds with:** `scripts/build_wireframe.py` and `assets/wireframe-shell.html` in this skill
+
+No external input needed. Read the artifacts, write the spec, build it, and report. Do not edit charts, projections or screen specs during this command; anything the wireframe exposes goes in the report as a repair for `proto.change`.
+
+**Purpose:**
+A shallow, clickable, greyscale prototype that runs the page state charts as written. It answers "does this flow make sense when you click through it?" without any visual design: no colour, type scale, illustration or brand. Each action's size and weight comes only from its projection bucket. Hero is a filled button, secondary is outlined, latent is dashed, and demoted is an underlined link. A reviewer sees the hierarchy the projection decided, not one a designer drew.
+
+The agent writes only the spec. The runtime is fixed and shared. The build refuses any spec that invents behaviour, so the wireframe can't drift from the charts the way a hand-drawn prototype does.
+
+**Spec format (`wireframe.spec.json`):**
+
+| Key | Contents |
+|---|---|
+| `title`, `start` | App name; the start state alias, usually the home screen's idle state |
+| `data` | Mock data, from `prepare-brief.md` Mock data when present |
+| `helpers` | Named JS arrow functions shared by expressions, as source strings. Each can call the others through `h` |
+| `states` | One entry per page-chart alias. `ui` is the element tree; `seed` sets up data for the panel's jump buttons; `over` or `overExpr` renders the state as a bottom sheet over another state |
+| `transitions` | One or more per chart row: `from`, `chart` (the chart's trigger text, exactly), `trigger` (short id used by buttons), and `to`, or `toExpr` with `targets`. Optional: `guard` (expression), `effect` (statements), `auto: true` (fires as soon as its guard holds, for system edges like "number passes expected"), `after: ms` (timed system edge). From `*`, the entries decide where "Restart app" lands |
+| `relaunch` | Optional statements run when the reviewer taps Restart app, for example turning a count in progress into a paused count |
+| `invariants` | Optional `{name, expr}` checked after every click and shown in the panel when broken. Carry over `proto.verify` / TLA+ safety properties when they exist |
+| `fragments` | Reusable UI element lists |
+
+Expressions see `d` (data), `h` (helpers), `s` (current state), `it` and `i` (the current item inside `each`), and `a` (a button's `arg`). Effects run before `toExpr` is evaluated. Do not clear in an effect anything that `toExpr` reads.
+
+UI elements (`t`): `h1`, `h2`, `h3`, `p`, `small`, `big` (a giant number), `img` (a labelled grey box, never a picture), `spacer`, `card`, `stack`, `row`, `list`, `tiles`, `top` (`left` / `center` / `right`), `frag`, `input` (changes data without a transition, such as a picker or stepper), and `btn`. A `btn` has `label`, `bucket`, and `on` (trigger ids, tried in order, first passing guard wins), plus optional `arg` and `style` (`compact`, `round`). Any element may take `when`. `list`, `tiles` and `stack` take `each` (an array expression) and render their `children` once per item; on an `each` element, `when` filters items. Text uses `{{expression}}`.
+
+**Rules for writing the spec:**
+- Copy wording from screen Content, or UI-agent CONTENT when present. Where neither defines the text a state needs, write the nearest plain wording and mark it `[copy gap: reason]`. The build counts the gaps. Never invent copy silently.
+- Keep state aliases, chart trigger text and buckets exactly as the chart and projection give them. Labels, screen names, kinds and stories are copied in by the build; do not restate them.
+- Render a button for every user transition and nothing else. A control whose triggers have no passing transition in the current state renders disabled, so shared fragments are safe.
+- Validation responses (a system edge fired by a user tap, such as "Add with no animal picked") go on the same button as the success path, guarded apart.
+- Write guards as the chart states them, not as they were probably meant. When a guard is unclear, choose one reading, apply it, and list it under Ambiguities in the report.
+- One `seed` per state that is not reachable from `start` with default data, so the jump panel can show every state.
+
+**Build and checks:** run `python3 [skill]/scripts/build_wireframe.py docs/ux-ui`. It fails when:
+- a spec state is not a chart alias, or a chart alias has no spec state
+- a spec transition cites a chart trigger the `from` state doesn't have, or lands on a screen the chart doesn't exit to
+- a chart transition has no spec transition
+- a non-system transition has no button in its state
+- a button's bucket differs from the projection bucket of the transition it fires
+- a button names an unknown trigger
+
+With Node available, a smoke test then loads the built page in a minimal DOM. It renders every state from its seed and clicks at random through hundreds of walks. It fails on any exception, a state never reached, a dead end, two transitions on one trigger passing at once, or a broken invariant. It warns on any transition the walks never fired.
+
+**Report (stdout):**
+- Build result and the smoke summary line
+- Copy gaps: each one, with the screen spec to fix it in
+- Behaviour found while building or clicking that the charts do not handle: a state you can't leave, a missing cancel, a resume landing in the wrong place
+- Hierarchy mismatches: places where the UI-agent contract or screen spec styles an action differently from its projection bucket, for example a demoted action drawn as a filled button
+- Ambiguities: guards that needed a reading
+- How to open it: `docs/ux-ui/wireframe/index.html` in a browser; `#pg02-b` (or `#PG02_B`) deep-links to a state
+
+**Review panel:** the built page shows the current state, Undo, Reset, Restart app, jump buttons for every state, the system events available now, a trace of every transition with its kind and story, and an annotation toggle that tags each button with its bucket, kind and story.
+
+**Rerun** after `proto.change`, `proto.statecharts` or `proto.project`. Update the spec, rebuild, and read the report. A build failure after a chart change is the point: it lists exactly what the wireframe no longer matches.
+
+---
+
 ### proto.reduce
 
 **Output:** `./docs/ux-ui/reduction-review.md`, and updates `./docs/ux-ui/cut-ledger.md`

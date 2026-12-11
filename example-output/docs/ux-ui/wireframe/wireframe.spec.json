@@ -1,0 +1,308 @@
+{
+  "title": "E-I-E-I-Count",
+  "start": "PG01_A",
+  "data": {
+    "date": "Thursday 11 December",
+    "time": "7:42pm",
+    "animals": [
+      { "name": "Cows", "one": "cow", "n": 6 },
+      { "name": "Pigs", "one": "pig", "n": 4 },
+      { "name": "Ducks", "one": "duck", "n": 12 },
+      { "name": "Sheep", "one": "sheep", "n": 18 },
+      { "name": "Chickens", "one": "chicken", "n": 8 },
+      { "name": "Horses", "one": "horse", "n": 1 }
+    ],
+    "kinds": [
+      { "name": "Cows", "one": "cow" }, { "name": "Pigs", "one": "pig" }, { "name": "Ducks", "one": "duck" },
+      { "name": "Sheep", "one": "sheep" }, { "name": "Chickens", "one": "chicken" }, { "name": "Horses", "one": "horse" },
+      { "name": "Goats", "one": "goat" }
+    ],
+    "answers": [null, null, null, null, null, null],
+    "pen": 0,
+    "running": 0,
+    "kept": false,
+    "recount": null,
+    "status": "none",
+    "pausedView": null,
+    "result": null,
+    "backup": "waiting",
+    "pick": null,
+    "howMany": 1,
+    "msg": null,
+    "removeIdx": null
+  },
+  "helpers": {
+    "word": "(x, n) => n === 1 ? x.one : x.name.toLowerCase()",
+    "total": "(list) => list.reduce((n, x) => n + x.n, 0)",
+    "cur": "(d) => d.animals[d.pen]",
+    "pensDone": "(d) => d.answers.filter((x) => x !== null).length",
+    "short": "(list, ans) => list.map((x, i) => ({ x, i, got: ans[i] })).filter((r) => r.got !== null && r.got < r.x.n)",
+    "extra": "(list, ans) => list.map((x, i) => ({ x, i, got: ans[i] })).filter((r) => r.got !== null && r.got > r.x.n)",
+    "missingWords": "(rows) => rows.map((r) => `${r.x.n - r.got} ${h.word(r.x, r.x.n - r.got)}`).join(' and ')",
+    "extraWords": "(rows) => rows.map((r) => `${r.got - r.x.n} more ${h.word(r.x, r.got - r.x.n)}`).join(' and ')",
+    "verdict": "(list, ans, past) => { const s = h.short(list, ans), e = h.extra(list, ans); if (!s.length && !e.length) return `All ${h.total(list)} animals are home ✓`; const parts = []; if (s.length) { const many = s.length > 1 || s[0].x.n - s[0].got > 1; parts.push(`! ${h.missingWords(s)} ${past ? (many ? 'were' : 'was') : (many ? 'are' : 'is')} missing`); } if (e.length) parts.push(`+ ${h.extraWords(e)} than usual`); return parts.join('. '); }",
+    "saveLabel": "(list, ans) => { const s = h.short(list, ans), e = h.extra(list, ans); const parts = []; if (s.length) parts.push(`${h.missingWords(s)} missing`); if (e.length) parts.push(e.map((r) => `${r.got - r.x.n} extra ${h.word(r.x, r.got - r.x.n)}`).join(' and ')); return parts.length ? `Save — ${parts.join(', ')}` : `Save tonight's count`; }",
+    "rowText": "(x, got) => got === x.n ? `${x.name} — ${got} of ${x.n}` : got < x.n ? `! ${x.name} — ${got} of ${x.n} — Missing` : `+ ${x.name} — ${got}, usually ${x.n} — More than usual`",
+    "ordered": "(d) => { const rows = d.animals.map((x, i) => ({ x, i, got: d.answers[i] })); return [...rows.filter((r) => r.got !== r.x.n), ...rows.filter((r) => r.got === r.x.n)]; }",
+    "summaryState": "(d) => d.animals.every((x, i) => d.answers[i] === x.n) ? 'PG03_A' : 'PG03_B'",
+    "homeState": "(d) => !d.animals.length ? 'PG01_D' : d.status === 'paused' ? 'PG01_B' : d.status === 'saved' ? 'PG01_C' : 'PG01_A'",
+    "startCount": "(d) => { d.answers = d.animals.map(() => null); d.pen = 0; d.running = 0; d.kept = false; d.recount = null; d.pausedView = null; d.status = 'counting'; }",
+    "nextPen": "(d, n) => { d.answers[d.pen] = n; d.pen += 1; d.running = 0; d.kept = false; }",
+    "finish": "(d, n) => { d.answers[d.pen] = n; d.running = 0; d.kept = false; d.recount = null; d.status = 'summary'; }",
+    "pause": "(d, view) => { d.pausedView = view; d.status = 'paused'; }",
+    "save": "(d) => { d.status = 'saved'; d.backup = 'waiting'; d.result = { animals: JSON.parse(JSON.stringify(d.animals)), answers: [...d.answers] }; }",
+    "listChanged": "(d, x) => { d.answers = d.animals.map(() => null); d.msg = x && x.n ? `${x.name}: now ${x.n} ✓` : `${x.name} taken off ✓ [copy gap: group removed]`; }",
+    "pausedCard": "(d) => { if (d.pausedView === 'Summary') return `[copy gap: paused on Summary] ${h.pensDone(d)} of ${d.animals.length} pens done.`; const x = h.cur(d); if (d.recount !== null) return `[copy gap: paused recount] You were counting the ${x.name.toLowerCase()} again.`; return `You were counting the ${x.name.toLowerCase()}. ${h.pensDone(d)} of ${d.animals.length} pens done.`; }",
+    "question": "(x) => x.n === 1 ? `Is the ${x.one} in? [copy gap: one animal]` : `Are all ${x.n} ${x.name.toLowerCase()} in?`",
+    "yesLabel": "(x) => x.n === 1 ? `Yes, it's here [copy gap: one animal]` : `Yes, all ${x.n} are here`",
+    "caption": "(d) => d.running === 0 ? 'None counted yet' : `of ${h.cur(d).n} ${h.cur(d).name.toLowerCase()}`",
+    "addLabel": "(d) => d.pick === null ? `Add ${d.howMany} [copy gap: nothing picked yet]` : `Add ${d.howMany} ${h.word(d.kinds[d.pick], d.howMany)}`",
+    "seedCounting": "(d) => { h.startCount(d); d.answers[0] = 6; d.answers[1] = 4; d.pen = 2; }",
+    "seedPaused": "(d) => { h.startCount(d); d.answers[0] = 6; d.answers[1] = 4; d.answers[2] = 12; d.pen = 3; d.running = 11; h.pause(d, 'PG02_B'); }",
+    "seedAnswered": "(d, ducks) => { d.answers = d.animals.map((x) => x.n); d.answers[2] = ducks; d.status = 'summary'; }",
+    "seedSaved": "(d) => { h.seedAnswered(d, 10); h.save(d); }"
+  },
+  "relaunch": "if (s.startsWith('PG02_')) h.pause(d, s === 'PG02_C' ? 'PG02_B' : s); else if ((s === 'PG03_A' || s === 'PG03_B') && d.status === 'summary') h.pause(d, 'Summary');",
+  "invariants": [
+    { "name": "Count never goes below 0", "expr": "d.running >= 0" },
+    { "name": "Summary only shows a complete count", "expr": "!s.startsWith('PG03_') || d.answers.every((x) => x !== null)" },
+    { "name": "A recount stays on one pen", "expr": "d.recount === null || d.pen === d.recount" },
+    { "name": "Animal list can't change during a count", "expr": "!s.startsWith('PG04_') || d.status === 'none' || d.status === 'saved'" },
+    { "name": "One answer slot per animal group", "expr": "d.answers.length === d.animals.length" }
+  ],
+  "fragments": {
+    "homeHeader": [
+      { "t": "h2", "text": "E-I-E-I-Count" },
+      { "t": "small", "text": "{{d.date}}" }
+    ],
+    "countTop": [
+      { "t": "top",
+        "left": { "t": "btn", "label": "Back to the {{d.pen > 0 ? d.animals[d.pen - 1].name.toLowerCase() : ''}}", "bucket": "secondary", "style": "compact", "on": ["back"], "when": "d.recount === null && d.pen > 0" },
+        "center": "{{d.recount === null ? `Pen ${d.pen + 1} of ${d.animals.length}` : `Counting the ${h.cur(d).name.toLowerCase()} again`}}",
+        "right": { "t": "btn", "label": "Stop for now", "bucket": "secondary", "style": "compact", "on": ["stop"] } },
+      { "t": "img", "text": "{{h.cur(d).one}} picture" },
+      { "t": "h1", "text": "{{h.cur(d).name}}" }
+    ],
+    "counter": [
+      { "t": "big", "text": "{{d.running}}" },
+      { "t": "small", "text": "{{h.caption(d)}}" }
+    ],
+    "counterControls": [
+      { "t": "spacer" },
+      { "t": "row", "children": [
+        { "t": "btn", "label": "−", "bucket": "secondary", "on": ["minus"] },
+        { "t": "btn", "label": "+", "bucket": "hero", "style": "round", "on": ["plus"] }
+      ] },
+      { "t": "btn", "label": "Done counting", "bucket": "secondary", "on": ["done-next", "done-last"] }
+    ],
+    "saved": [
+      { "t": "h1", "text": "Tonight's count" },
+      { "t": "small", "text": "{{h.verdict(d.animals, d.answers)}}" },
+      { "t": "card", "children": [
+        { "t": "h2", "text": "Tonight's count is saved" },
+        { "t": "p", "text": "{{d.backup === 'safe' ? 'Kept safe ✓' : 'Saved on your phone. A copy will be kept safe when you have signal.'}}" }
+      ] },
+      { "t": "spacer" },
+      { "t": "btn", "label": "Done", "bucket": "hero", "on": ["done"] }
+    ],
+    "addSheet": [
+      { "t": "h2", "text": "Which animal?" },
+      { "t": "p", "text": "! Pick an animal first", "when": "s === 'PG04_D'" },
+      { "t": "tiles", "item": "stack", "each": "d.kinds", "children": [
+        { "t": "input", "label": "{{it.name}}{{d.pick === i ? ' ✓' : ''}}", "selected": "d.pick === i", "set": "d.pick = i;", "when": "s === 'PG04_C'" },
+        { "t": "btn", "label": "{{it.name}}", "bucket": "latent", "on": ["pick"], "arg": "i", "when": "s === 'PG04_D'" }
+      ] },
+      { "t": "p", "text": "How many more?" },
+      { "t": "row", "children": [
+        { "t": "input", "label": "−", "set": "d.howMany = Math.max(1, d.howMany - 1);", "disabled": "d.howMany <= 1" },
+        { "t": "h1", "text": "{{d.howMany}}" },
+        { "t": "input", "label": "+", "set": "d.howMany += 1;" }
+      ] },
+      { "t": "btn", "label": "{{h.addLabel(d)}}", "bucket": "hero", "on": ["add", "add-none"] },
+      { "t": "btn", "label": "Not now", "bucket": "demoted", "on": ["not-now", "not-now-empty"] }
+    ]
+  },
+  "states": {
+    "PG01_A": { "ui": [
+      { "t": "frag", "name": "homeHeader" },
+      { "t": "h1", "text": "Time to count the animals in." },
+      { "t": "img", "text": "farmyard gate at dusk" },
+      { "t": "spacer" },
+      { "t": "btn", "label": "Start tonight's count", "bucket": "hero", "on": ["start"] },
+      { "t": "btn", "label": "My animals", "bucket": "demoted", "on": ["my-animals"] }
+    ] },
+    "PG01_B": { "seed": "h.seedPaused(d);", "ui": [
+      { "t": "frag", "name": "homeHeader" },
+      { "t": "card", "children": [
+        { "t": "img", "text": "{{d.pausedView === 'Summary' ? 'farmyard' : h.cur(d).one}} picture", "size": "sm" },
+        { "t": "h3", "text": "{{h.pausedCard(d)}}" }
+      ] },
+      { "t": "spacer" },
+      { "t": "btn", "label": "Carry on counting", "bucket": "secondary", "on": ["carry-on-count", "carry-on-summary"] },
+      { "t": "btn", "label": "Start again", "bucket": "secondary", "on": ["start-again"] }
+    ] },
+    "PG01_C": { "seed": "h.seedSaved(d);", "ui": [
+      { "t": "frag", "name": "homeHeader" },
+      { "t": "card", "children": [
+        { "t": "h2", "text": "{{h.verdict(d.result.animals, d.result.answers, true)}}" },
+        { "t": "p", "text": "Counted at {{d.time}}" },
+        { "t": "small", "text": "{{d.backup === 'safe' ? 'Kept safe ✓' : 'Saved on your phone. A copy will be kept safe when you have signal.'}}" }
+      ] },
+      { "t": "spacer" },
+      { "t": "btn", "label": "Count again", "bucket": "secondary", "on": ["count-again"] },
+      { "t": "btn", "label": "My animals", "bucket": "demoted", "on": ["my-animals"] }
+    ] },
+    "PG01_D": { "seed": "d.animals = []; d.answers = [];", "ui": [
+      { "t": "frag", "name": "homeHeader" },
+      { "t": "img", "text": "empty field" },
+      { "t": "h1", "text": "No animals yet" },
+      { "t": "p", "text": "Tell me which animals you have, and I'll help you count them in." },
+      { "t": "spacer" },
+      { "t": "btn", "label": "Add my animals", "bucket": "hero", "on": ["add-my-animals"] }
+    ] },
+    "PG01_E": { "over": "PG01_B", "seed": "h.seedPaused(d);", "ui": [
+      { "t": "h2", "text": "Start the count again?" },
+      { "t": "p", "text": "The {{h.pensDone(d)}} pens you've done tonight will be cleared." },
+      { "t": "btn", "label": "Keep my count", "bucket": "secondary", "on": ["keep-count"] },
+      { "t": "btn", "label": "Yes, start again", "bucket": "secondary", "on": ["yes-start-again"] }
+    ] },
+    "PG02_A": { "seed": "h.seedCounting(d);", "ui": [
+      { "t": "frag", "name": "countTop" },
+      { "t": "h2", "text": "{{h.question(h.cur(d))}}" },
+      { "t": "spacer" },
+      { "t": "btn", "label": "{{h.yesLabel(h.cur(d))}}", "bucket": "hero", "on": ["yes-next", "yes-last"] },
+      { "t": "btn", "label": "No, let me count them", "bucket": "secondary", "on": ["count"] }
+    ] },
+    "PG02_B": { "seed": "h.seedCounting(d); d.running = 10;", "ui": [
+      { "t": "frag", "name": "countTop" },
+      { "t": "frag", "name": "counter" },
+      { "t": "frag", "name": "counterControls" }
+    ] },
+    "PG02_C": { "seed": "h.seedCounting(d); d.running = 13;", "ui": [
+      { "t": "frag", "name": "countTop" },
+      { "t": "frag", "name": "counter" },
+      { "t": "card", "children": [
+        { "t": "h3", "text": "+ That's {{d.running}} {{h.cur(d).name.toLowerCase()}}." },
+        { "t": "p", "text": "You usually have {{h.cur(d).n}}. Is there a new one?" },
+        { "t": "btn", "label": "Yes, keep {{d.running}}", "bucket": "latent", "on": ["keep"] },
+        { "t": "btn", "label": "Take one off", "bucket": "latent", "on": ["take-off"] }
+      ] },
+      { "t": "frag", "name": "counterControls" }
+    ] },
+    "PG03_A": { "seed": "h.seedAnswered(d, 12);", "ui": [
+      { "t": "h1", "text": "Tonight's count" },
+      { "t": "card", "children": [{ "t": "h2", "text": "{{h.verdict(d.animals, d.answers)}}" }] },
+      { "t": "list", "item": "row", "each": "d.animals", "children": [
+        { "t": "p", "text": "{{h.rowText(it, d.answers[i])}}" },
+        { "t": "btn", "label": "Count again", "bucket": "secondary", "style": "compact", "on": ["recount-row"], "arg": "i" }
+      ] },
+      { "t": "spacer" },
+      { "t": "btn", "label": "Save tonight's count", "bucket": "hero", "on": ["save"] }
+    ] },
+    "PG03_B": { "seed": "h.seedAnswered(d, 10);", "ui": [
+      { "t": "h1", "text": "Tonight's count" },
+      { "t": "card", "children": [
+        { "t": "h2", "text": "{{h.verdict(d.animals, d.answers)}}" },
+        { "t": "stack", "each": "h.short(d.animals, d.answers).slice(0, 2)", "children": [
+          { "t": "btn", "label": "Count the {{it.x.name.toLowerCase()}} again", "bucket": "secondary", "on": ["recount-short"], "arg": "it.i" }
+        ] }
+      ] },
+      { "t": "list", "item": "stack", "each": "h.ordered(d)", "children": [
+        { "t": "p", "text": "{{h.rowText(it.x, it.got)}}" }
+      ] },
+      { "t": "spacer" },
+      { "t": "btn", "label": "{{h.saveLabel(d.animals, d.answers)}}", "bucket": "hero", "on": ["save-missing"] }
+    ] },
+    "PG03_C": { "seed": "h.seedAnswered(d, 10); h.save(d);", "ui": [{ "t": "frag", "name": "saved" }] },
+    "PG03_D": { "seed": "h.seedAnswered(d, 10); h.save(d); d.backup = 'safe';", "ui": [{ "t": "frag", "name": "saved" }] },
+    "PG04_A": { "ui": [
+      { "t": "top", "left": { "t": "btn", "label": "Back", "bucket": "demoted", "on": ["back-home"] } },
+      { "t": "h1", "text": "My animals" },
+      { "t": "small", "text": "{{h.total(d.animals)}} animals" },
+      { "t": "card", "when": "d.msg", "children": [{ "t": "p", "text": "{{d.msg}}" }] },
+      { "t": "list", "item": "row", "each": "d.animals", "children": [
+        { "t": "h3", "text": "{{it.name}} — {{it.n}}" },
+        { "t": "btn", "label": "One fewer", "bucket": "demoted", "on": ["fewer"], "arg": "i" }
+      ] },
+      { "t": "spacer" },
+      { "t": "btn", "label": "Add animals", "bucket": "hero", "on": ["add-open"] }
+    ] },
+    "PG04_B": { "seed": "d.animals = []; d.answers = [];", "ui": [
+      { "t": "top", "left": { "t": "btn", "label": "Back", "bucket": "demoted", "on": ["back-home"] } },
+      { "t": "img", "text": "empty field" },
+      { "t": "h1", "text": "No animals yet" },
+      { "t": "p", "text": "Tell me which animals you have, and I'll help you count them in." },
+      { "t": "spacer" },
+      { "t": "btn", "label": "Add your first animals", "bucket": "hero", "on": ["add-first"] }
+    ] },
+    "PG04_C": { "overExpr": "d.animals.length ? 'PG04_A' : 'PG04_B'", "ui": [{ "t": "frag", "name": "addSheet" }] },
+    "PG04_D": { "overExpr": "d.animals.length ? 'PG04_A' : 'PG04_B'", "ui": [{ "t": "frag", "name": "addSheet" }] },
+    "PG04_E": { "over": "PG04_A", "seed": "d.removeIdx = 0;", "ui": [
+      { "t": "img", "text": "{{d.animals[d.removeIdx].one}} picture", "size": "sm" },
+      { "t": "h2", "text": "{{d.animals[d.removeIdx].n === 1 ? `Take the last ${d.animals[d.removeIdx].one} off your list?` : `Take 1 ${d.animals[d.removeIdx].one} off your list?`}}" },
+      { "t": "p", "text": "{{d.animals[d.removeIdx].n === 1 ? `${d.animals[d.removeIdx].name} won't be counted any more.` : `You'll have ${d.animals[d.removeIdx].n - 1} ${d.animals[d.removeIdx].name.toLowerCase()}.`}}" },
+      { "t": "btn", "label": "Keep them", "bucket": "demoted", "on": ["keep-them"] },
+      { "t": "btn", "label": "Yes, 1 fewer {{d.animals[d.removeIdx].one}}", "bucket": "demoted", "on": ["fewer-yes", "fewer-last"] }
+    ] }
+  },
+  "transitions": [
+    { "from": "*", "chart": "app opened, no count tonight", "trigger": "launch-ready", "to": "PG01_A", "guard": "d.animals.length > 0 && d.status !== 'paused' && d.status !== 'saved'" },
+    { "from": "*", "chart": "SESSION_RESTORED with a paused count", "trigger": "launch-paused", "to": "PG01_B", "guard": "d.animals.length > 0 && d.status === 'paused'" },
+    { "from": "*", "chart": "app opened, count saved tonight", "trigger": "launch-saved", "to": "PG01_C", "guard": "d.animals.length > 0 && d.status === 'saved'" },
+    { "from": "*", "chart": "app opened, animal list empty", "trigger": "launch-empty", "to": "PG01_D", "guard": "d.animals.length === 0" },
+
+    { "from": "PG01_A", "chart": "tap Start tonight's count", "trigger": "start", "to": "PG02_A", "effect": "h.startCount(d);" },
+    { "from": "PG01_A", "chart": "tap My animals", "trigger": "my-animals", "to": "PG04_A", "effect": "d.msg = null;" },
+    { "from": "PG01_B", "chart": "tap Carry on counting, paused on Count", "trigger": "carry-on-count", "guard": "d.pausedView !== 'Summary'", "toExpr": "d.pausedView", "targets": ["PG02_A", "PG02_B"], "effect": "d.status = 'counting';" },
+    { "from": "PG01_B", "chart": "tap Carry on counting, paused on Summary", "trigger": "carry-on-summary", "guard": "d.pausedView === 'Summary'", "toExpr": "h.summaryState(d)", "targets": ["PG03_A", "PG03_B"], "effect": "d.status = 'summary';" },
+    { "from": "PG01_B", "chart": "tap Start again", "trigger": "start-again", "to": "PG01_E" },
+    { "from": "PG01_E", "chart": "tap Yes, start again", "trigger": "yes-start-again", "to": "PG01_A", "effect": "h.startCount(d); d.status = 'none';" },
+    { "from": "PG01_E", "chart": "tap Keep my count", "trigger": "keep-count", "to": "PG01_B" },
+    { "from": "PG01_C", "chart": "tap Count again", "trigger": "count-again", "to": "PG02_A", "effect": "h.startCount(d);" },
+    { "from": "PG01_C", "chart": "tap My animals", "trigger": "my-animals", "to": "PG04_A", "effect": "d.msg = null;" },
+    { "from": "PG01_C", "chart": "CONNECTION_RESTORED, copy kept safe", "trigger": "CONNECTION_RESTORED", "to": "PG01_C", "guard": "d.backup === 'waiting'", "effect": "d.backup = 'safe';" },
+    { "from": "PG01_D", "chart": "tap Add my animals", "trigger": "add-my-animals", "to": "PG04_B", "effect": "d.msg = null;" },
+
+    { "from": "*", "chart": "Count opened at a pen", "trigger": "enter-count", "to": "PG02_A" },
+    { "from": "*", "chart": "Count resumed while counting one by one", "trigger": "resume-counting", "to": "PG02_B" },
+    { "from": "PG02_A", "chart": "tap Yes all here, more pens, not recounting", "trigger": "yes-next", "to": "PG02_A", "guard": "d.recount === null && d.pen < d.animals.length - 1", "effect": "h.nextPen(d, h.cur(d).n);" },
+    { "from": "PG02_A", "chart": "tap Yes all here, last pen or recounting", "trigger": "yes-last", "guard": "d.recount !== null || d.pen === d.animals.length - 1", "effect": "h.finish(d, h.cur(d).n);", "toExpr": "h.summaryState(d)", "targets": ["PG03_A", "PG03_B"] },
+    { "from": "PG02_A", "chart": "tap No, let me count them", "trigger": "count", "to": "PG02_B", "effect": "d.running = 0; d.kept = false;" },
+    { "from": "PG02_A", "chart": "tap Back to previous pen, not recounting", "trigger": "back", "to": "PG02_A", "guard": "d.recount === null && d.pen > 0", "effect": "d.pen -= 1; d.answers[d.pen] = null;" },
+    { "from": "PG02_A", "chart": "tap Stop for now", "trigger": "stop", "to": "PG01_B", "effect": "h.pause(d, 'PG02_A');" },
+    { "from": "PG02_B", "chart": "tap plus", "trigger": "plus", "to": "PG02_B", "effect": "d.running += 1;" },
+    { "from": "PG02_B", "chart": "tap minus", "trigger": "minus", "to": "PG02_B", "guard": "d.running > 0", "effect": "d.running -= 1;" },
+    { "from": "PG02_B", "chart": "running number passes expected", "trigger": "passes-expected", "to": "PG02_C", "auto": true, "guard": "d.running > h.cur(d).n && !d.kept" },
+    { "from": "PG02_C", "chart": "tap Yes, keep the number", "trigger": "keep", "to": "PG02_B", "effect": "d.kept = true;" },
+    { "from": "PG02_C", "chart": "tap Take one off", "trigger": "take-off", "to": "PG02_B", "effect": "d.running -= 1;" },
+    { "from": "PG02_B", "chart": "tap Done counting, more pens, not recounting", "trigger": "done-next", "to": "PG02_A", "guard": "d.recount === null && d.pen < d.animals.length - 1", "effect": "h.nextPen(d, d.running);" },
+    { "from": "PG02_B", "chart": "tap Done counting, last pen or recounting", "trigger": "done-last", "guard": "d.recount !== null || d.pen === d.animals.length - 1", "effect": "h.finish(d, d.running);", "toExpr": "h.summaryState(d)", "targets": ["PG03_A", "PG03_B"] },
+    { "from": "PG02_B", "chart": "tap Stop for now", "trigger": "stop", "to": "PG01_B", "effect": "h.pause(d, 'PG02_B');" },
+
+    { "from": "*", "chart": "every group matches", "trigger": "enter-all-home", "to": "PG03_A" },
+    { "from": "*", "chart": "a group is short or over", "trigger": "enter-some-missing", "to": "PG03_B" },
+    { "from": "PG03_A", "chart": "tap Save tonight's count", "trigger": "save", "to": "PG03_C", "effect": "h.save(d);" },
+    { "from": "PG03_B", "chart": "tap Save with missing animals", "trigger": "save-missing", "to": "PG03_C", "effect": "h.save(d);" },
+    { "from": "PG03_A", "chart": "tap Count again on a group row", "trigger": "recount-row", "to": "PG02_A", "effect": "d.recount = a; d.pen = a; d.running = 0; d.kept = false; d.status = 'counting';" },
+    { "from": "PG03_B", "chart": "tap Count the ducks again", "trigger": "recount-short", "to": "PG02_A", "effect": "d.recount = a; d.pen = a; d.running = 0; d.kept = false; d.status = 'counting';" },
+    { "from": "PG03_C", "chart": "copy kept safe", "trigger": "kept-safe", "to": "PG03_D", "after": 3000, "effect": "d.backup = 'safe';" },
+    { "from": "PG03_C", "chart": "tap Done", "trigger": "done", "to": "PG01_C" },
+    { "from": "PG03_D", "chart": "tap Done", "trigger": "done", "to": "PG01_C" },
+
+    { "from": "*", "chart": "opened, list has animals", "trigger": "enter-list", "to": "PG04_A" },
+    { "from": "*", "chart": "opened, list empty", "trigger": "enter-empty", "to": "PG04_B" },
+    { "from": "PG04_A", "chart": "tap Add animals", "trigger": "add-open", "to": "PG04_C", "effect": "d.pick = null; d.howMany = 1; d.msg = null;" },
+    { "from": "PG04_B", "chart": "tap Add your first animals", "trigger": "add-first", "to": "PG04_C", "effect": "d.pick = null; d.howMany = 1; d.msg = null;" },
+    { "from": "PG04_C", "chart": "tap Add 1 cow", "trigger": "add", "to": "PG04_A", "guard": "d.pick !== null", "effect": "const k = d.kinds[d.pick]; let x = d.animals.find((y) => y.name === k.name); if (x) x.n += d.howMany; else { x = { name: k.name, one: k.one, n: d.howMany }; d.animals.push(x); } h.listChanged(d, x);" },
+    { "from": "PG04_C", "chart": "tap Add with no animal picked", "trigger": "add-none", "to": "PG04_D", "guard": "d.pick === null" },
+    { "from": "PG04_D", "chart": "tap an animal picture", "trigger": "pick", "to": "PG04_C", "effect": "d.pick = a;" },
+    { "from": "PG04_C", "chart": "tap Not now, list has animals", "trigger": "not-now", "to": "PG04_A", "guard": "d.animals.length > 0" },
+    { "from": "PG04_C", "chart": "tap Not now, list empty", "trigger": "not-now-empty", "to": "PG04_B", "guard": "d.animals.length === 0" },
+    { "from": "PG04_A", "chart": "tap One fewer on a row", "trigger": "fewer", "to": "PG04_E", "effect": "d.removeIdx = a; d.msg = null;" },
+    { "from": "PG04_E", "chart": "tap Yes, 1 fewer cow", "trigger": "fewer-yes", "to": "PG04_A", "guard": "!(d.animals.length === 1 && d.animals[0].n === 1)", "effect": "const x = d.animals[d.removeIdx]; x.n -= 1; if (!x.n) d.animals.splice(d.removeIdx, 1); h.listChanged(d, x);" },
+    { "from": "PG04_E", "chart": "tap Keep them", "trigger": "keep-them", "to": "PG04_A" },
+    { "from": "PG04_E", "chart": "tap Yes, last animal of last group", "trigger": "fewer-last", "to": "PG04_B", "guard": "d.animals.length === 1 && d.animals[0].n === 1", "effect": "d.animals = []; d.answers = [];" },
+    { "from": "PG04_A", "chart": "tap Back", "trigger": "back-home", "toExpr": "h.homeState(d)", "targets": ["PG01_A", "PG01_C"] },
+    { "from": "PG04_B", "chart": "tap Back", "trigger": "back-home", "toExpr": "h.homeState(d)", "targets": ["PG01_D"] }
+  ]
+}

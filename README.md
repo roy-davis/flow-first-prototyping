@@ -339,7 +339,7 @@ Best when the problem is complex, high risk, or still being discovered.
 Use the recommended command sequence:
 
 ```text
-proto.brief -> proto.actors -> proto.journeys -> proto.stories -> [proto.explore] -> proto.outline -> proto.flows -> proto.states -> proto.design -> proto.map -> proto.statecharts -> proto.project -> proto.screens -> proto.reduce -> proto.prepare -> proto.ui -> proto.continuity
+proto.brief -> proto.actors -> proto.journeys -> proto.stories -> [proto.explore] -> proto.outline -> proto.flows -> proto.states -> proto.design -> proto.map -> proto.statecharts -> proto.project -> proto.screens -> [proto.wireframe] -> proto.reduce -> proto.prepare -> proto.ui -> proto.continuity
 ```
 
 This gives you maximum control and lets you correct the direction after each artifact.
@@ -532,6 +532,17 @@ Produces:
 ```text
 docs/ux-ui/screen-projections/index.md
 docs/ux-ui/screen-projections/[screen-id]-[screen-name].md
+```
+
+### `proto.wireframe`
+
+Builds a shallow, clickable, greyscale wireframe that runs the page state charts as written. There is no visual design: size and weight come only from each action's projection bucket. A review panel jumps to any state, fires system events, simulates an app restart, and traces every transition with its story. The agent writes a small spec; `scripts/build_wireframe.py` checks it against the charts and projections, then clicks through it at random to catch dead ends and broken invariants before a person does.
+
+Produces:
+
+```text
+docs/ux-ui/wireframe/wireframe.spec.json
+docs/ux-ui/wireframe/index.html
 ```
 
 ### `proto.prepare`
